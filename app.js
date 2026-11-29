@@ -4,10 +4,14 @@
   const setupDismissedStorageKey = "clearkey.setupDismissed";
   const documentsStorageKey = "clearkey.documents";
   const activeDocumentStorageKey = "clearkey.activeDocument";
+  const sidebarStorageKey = "clearkey.sidebarCollapsed";
   const editor = document.querySelector("#writing-input");
   const wordCount = document.querySelector("#word-count");
   const characterCount = document.querySelector("#character-count");
   const documentStatus = document.querySelector("#document-status");
+  const headerDocumentName = document.querySelector("#header-document-name");
+  const headerSaveStatus = document.querySelector("#header-save-status");
+  const headerWordCount = document.querySelector("#header-word-count");
   const copyButton = document.querySelector(".copy-action");
   const clearButton = document.querySelector(".clear-action");
   const checkButton = document.querySelector("#check-button");
@@ -44,8 +48,8 @@
   const editorView = document.querySelector("#editor-view");
   const documentsView = document.querySelector("#documents-view");
   const settingsView = document.querySelector("#settings-view");
-  const documentsGrid = document.querySelector("#documents-grid");
-  const documentsEmpty = document.querySelector("#documents-empty");
+  const documentsGrid = document.querySelector("#documents-tree");
+  const documentsEmpty = document.querySelector("#sidebar-documents-empty");
   const documentsNav = document.querySelector("#documents-nav");
   const settingsNav = document.querySelector("#settings-nav");
   const brandHome = document.querySelector("#brand-home");
@@ -63,6 +67,17 @@
   const setupModelNameInput = document.querySelector("#setup-model-name");
   const setupApiKeyInput = document.querySelector("#setup-api-key");
   const trySampleButton = document.querySelector("#try-sample");
+  const sidebar = document.querySelector(".workspace-sidebar");
+  const sidebarCollapseButton = document.querySelector("#sidebar-collapse");
+  const fileSearchInput = document.querySelector("#file-search");
+  const documentsTab = document.querySelector("#documents-tab");
+  const settingsTab = document.querySelector("#settings-tab");
+  const sidebarDocuments = document.querySelector("#sidebar-documents");
+  const sidebarSettings = document.querySelector("#sidebar-settings");
+  const sidebarSettingsContent = document.querySelector("#sidebar-settings-content");
+  const sidebarNewFileButton = document.querySelector("#sidebar-new-file");
+  const sidebarNewFolderButton = document.querySelector("#sidebar-new-folder");
+  const sidebarBackdrop = document.querySelector("#sidebar-backdrop");
   let storageErrorLogged = false;
   let settingsSaveErrorLogged = false;
   let toastTimer = 0;
@@ -77,6 +92,7 @@
   let currentSetupStep = 1;
   let documents = [];
   let activeDocumentId = null;
+  let selectedFolderId = null;
   let currentView = "editor";
   let fetchedModels = [];
 
@@ -219,7 +235,9 @@
     const now = new Date().toISOString();
     const existing = documents.find((item) => item.id === activeDocumentId);
     if (existing) {
-      const changed = existing.title !== title || existing.content !== text;
+      const changed = existing.name !== title || existing.content !== text;
+      existing.type = "file";
+      existing.name = title;
       existing.title = title;
       existing.content = text;
       if (changed) {
@@ -229,6 +247,9 @@
     } else {
       documents.unshift({
         id: activeDocumentId,
+        type: "file",
+        name: title,
+        parentId: selectedFolderId,
         title,
         content: text,
         updatedAt: now,
@@ -241,50 +262,36 @@
   function renderDocuments() {
     documentsGrid.replaceChildren();
     documentsEmpty.hidden = documents.length > 0;
+    const query = fileSearchInput ? fileSearchInput.value.trim().toLowerCase() : "";
+    const visibleItems = documents.filter((item) => !query || (item.name || item.title || "").toLowerCase().includes(query));
+    const children = (parentId) => visibleItems
+      .filter((item) => (item.parentId || null) === parentId)
+      .sort((left, right) => (left.type === right.type ? (left.name || left.title).localeCompare(right.name || right.title) : left.type === "folder" ? -1 : 1));
 
-    documents
-      .slice()
-      .sort((left, right) => new Date(right.updatedAt).getTime() - new Date(left.updatedAt).getTime())
-      .forEach((item) => {
-        const card = document.createElement("article");
-        card.className = "document-tile";
-        card.dataset.documentId = item.id;
-        card.tabIndex = 0;
-        card.setAttribute("role", "button");
-        card.setAttribute("aria-label", `Open ${item.title || "Untitled document"}`);
-
-        const preview = document.createElement("div");
-        preview.className = "document-tile-preview";
-        const lines = (item.content || "").split(/\s+/u).filter(Boolean);
-        const excerpts = [];
-        for (let index = 0; index < 4; index += 1) {
-          excerpts.push(lines.slice(index * 9, (index + 1) * 9).join(" "));
-        }
-        excerpts.forEach((text, index) => {
-          const line = document.createElement("span");
-          line.className = `preview-line preview-line-${index + 1}`;
-          line.textContent = text || (lines.length ? "" : " ");
-          preview.append(line);
-        });
-
-        const details = document.createElement("div");
-        details.className = "document-tile-details";
-        const title = document.createElement("strong");
-        title.className = "document-tile-title";
-        title.textContent = item.title || "Untitled document";
-        const metadata = document.createElement("span");
-        metadata.className = "document-tile-meta";
-        metadata.textContent = `Last edited · ${getWordTotal(item.content || "")} words`;
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "delete-document-button";
-        deleteButton.dataset.deleteDocument = item.id;
-        deleteButton.setAttribute("aria-label", `Delete ${item.title || "Untitled document"}`);
-        deleteButton.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2m3 0-.7 10H5.7L5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 9v4m3-4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
-        details.append(title, metadata, deleteButton);
-        card.append(preview, details);
-        documentsGrid.append(card);
+    const appendTree = (parentId, depth = 0) => {
+      children(parentId).forEach((item) => {
+        const row = document.createElement("div");
+        row.className = `tree-row tree-${item.type}`;
+        row.dataset.documentId = item.id;
+        row.style.setProperty("--tree-depth", depth);
+        if (item.id === activeDocumentId) row.classList.add("is-active");
+        const icon = document.createElement("span");
+        icon.className = "tree-icon";
+        icon.textContent = item.type === "folder" ? (item.expanded === false ? "▸" : "▾") : "▤";
+        const name = document.createElement("span");
+        name.className = "tree-name";
+        name.textContent = item.name || item.title || "Untitled document";
+        const actions = document.createElement("span");
+        actions.className = "tree-actions";
+        actions.innerHTML = item.type === "folder"
+          ? '<button type="button" data-new-file-in aria-label="New file in folder">+</button><button type="button" data-rename-item aria-label="Rename">↗</button><button type="button" data-delete-item aria-label="Delete">×</button>'
+          : '<button type="button" data-rename-item aria-label="Rename">↗</button><button type="button" data-delete-item aria-label="Delete">×</button>';
+        row.append(icon, name, actions);
+        documentsGrid.append(row);
+        if (item.type === "folder" && item.expanded !== false) appendTree(item.id, depth + 1);
       });
+    };
+    appendTree(null);
   }
 
   function setView(view) {
@@ -309,7 +316,7 @@
     }
 
     activeDocumentId = record.id;
-    documentTitleInput.value = record.title || "Untitled document";
+    documentTitleInput.value = record.name || record.title || "Untitled document";
     editor.textContent = record.content || "";
     resetSuggestions();
     updateCounts();
@@ -372,10 +379,17 @@
         documents = parsedDocuments.filter((item) => (
           item
           && typeof item.id === "string"
-          && typeof item.title === "string"
-          && typeof item.content === "string"
           && typeof item.updatedAt === "string"
-        ));
+          && (typeof item.name === "string" || typeof item.title === "string")
+        )).map((item) => ({
+          id: item.id,
+          type: item.type === "folder" ? "folder" : "file",
+          name: item.name || item.title || "Untitled document",
+          parentId: typeof item.parentId === "string" ? item.parentId : null,
+          content: typeof item.content === "string" ? item.content : "",
+          updatedAt: item.updatedAt,
+          wordCount: Number.isFinite(item.wordCount) ? item.wordCount : getWordTotal(item.content || "")
+        }));
       }
       activeDocumentId = localStorage.getItem(activeDocumentStorageKey);
     } catch (error) {
@@ -1647,17 +1661,88 @@
   });
   newDocumentButton.addEventListener("click", createNewDocument);
   emptyNewDocumentButton.addEventListener("click", createNewDocument);
+  sidebarSettingsContent.append(settingsForm);
+  const setSidebarTab = (tab) => {
+    const settingsActive = tab === "settings";
+    documentsTab.classList.toggle("is-active", !settingsActive);
+    settingsTab.classList.toggle("is-active", settingsActive);
+    documentsTab.setAttribute("aria-selected", String(!settingsActive));
+    settingsTab.setAttribute("aria-selected", String(settingsActive));
+    sidebarDocuments.hidden = settingsActive;
+    sidebarSettings.hidden = !settingsActive;
+  };
+  documentsTab.addEventListener("click", () => setSidebarTab("documents"));
+  settingsTab.addEventListener("click", () => setSidebarTab("settings"));
+  const setSidebarCollapsed = (collapsed, persist = true) => {
+    sidebar.classList.toggle("is-collapsed", collapsed);
+    sidebarCollapseButton.setAttribute("aria-expanded", String(!collapsed));
+    sidebarCollapseButton.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+    sidebarCollapseButton.textContent = collapsed ? "<" : ">";
+    if (sidebarBackdrop) sidebarBackdrop.hidden = collapsed;
+    if (persist) {
+      try {
+        localStorage.setItem(sidebarStorageKey, String(collapsed));
+      } catch (error) {
+        console.error("ClearKey could not save the sidebar state.", error);
+      }
+    }
+  };
+  sidebarCollapseButton.addEventListener("click", () => {
+    setSidebarCollapsed(!sidebar.classList.contains("is-collapsed"));
+  });
+  sidebarBackdrop?.addEventListener("click", () => setSidebarCollapsed(true));
+  try {
+    setSidebarCollapsed(localStorage.getItem(sidebarStorageKey) === "true", false);
+  } catch (error) {
+    setSidebarCollapsed(false, false);
+  }
+  fileSearchInput.addEventListener("input", renderDocuments);
+  sidebarNewFileButton.addEventListener("click", createNewDocument);
+  sidebarNewFolderButton.addEventListener("click", () => {
+    const name = window.prompt("Folder name", "New folder");
+    if (!name || !name.trim()) return;
+    documents.unshift({ id: `folder-${Date.now()}`, type: "folder", name: name.trim(), parentId: selectedFolderId, updatedAt: new Date().toISOString(), expanded: true });
+    saveDocumentIndex();
+    renderDocuments();
+  });
   documentsGrid.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    const deleteButton = target && target.closest("[data-delete-document]");
-    if (deleteButton) {
+    const row = target && target.closest("[data-document-id]");
+    const newFileButton = target && target.closest("[data-new-file-in]");
+    if (newFileButton && row) {
       event.stopPropagation();
-      deleteDocument(deleteButton.dataset.deleteDocument);
+      selectedFolderId = row.dataset.documentId;
+      createNewDocument();
       return;
     }
-    const card = target && target.closest("[data-document-id]");
-    if (card) {
-      openDocument(card.dataset.documentId);
+    const deleteButton = target && target.closest("[data-delete-item]");
+    if (deleteButton) {
+      event.stopPropagation();
+      deleteDocument(row.dataset.documentId);
+      return;
+    }
+    const renameButton = target && target.closest("[data-rename-item]");
+    if (renameButton && row) {
+      event.stopPropagation();
+      const record = documents.find((item) => item.id === row.dataset.documentId);
+      const nextName = window.prompt("Rename", record && (record.name || record.title));
+      if (record && nextName && nextName.trim()) {
+        record.name = nextName.trim();
+        record.title = record.type === "file" ? nextName.trim() : record.title;
+        saveDocumentIndex();
+        renderDocuments();
+      }
+      return;
+    }
+    if (row) {
+      const record = documents.find((item) => item.id === row.dataset.documentId);
+      if (record && record.type === "file") openDocument(row.dataset.documentId);
+      if (record && record.type === "folder") {
+        selectedFolderId = record.id;
+        record.expanded = record.expanded === false;
+        saveDocumentIndex();
+        renderDocuments();
+      }
     }
   });
   documentsGrid.addEventListener("keydown", (event) => {
@@ -1760,13 +1845,16 @@
 
   function setStatus(message) {
     documentStatus.textContent = message;
+    headerSaveStatus.textContent = message.replace(/^All changes saved$/u, "Saved").replace(/^Saved in this browser$/u, "Saved");
   }
 
   function updateCounts() {
     const text = getEditorText();
     const trimmedText = text.trim();
     wordCount.textContent = trimmedText ? String(trimmedText.split(/\s+/u).length) : "0";
+    headerWordCount.textContent = wordCount.textContent;
     characterCount.textContent = String(Array.from(text).length);
+    headerDocumentName.textContent = documentTitleInput.value.trim() || "Untitled document";
     editor.dataset.empty = String(text.length === 0);
   }
 
@@ -2044,7 +2132,7 @@
     if (savedDocument !== null) {
       editor.textContent = savedDocument;
       if (activeRecord) {
-        documentTitleInput.value = activeRecord.title || "Untitled document";
+        documentTitleInput.value = activeRecord.name || activeRecord.title || "Untitled document";
       } else if (savedDocument.trim()) {
         activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         documentTitleInput.value = "Untitled document";
@@ -2052,7 +2140,7 @@
       setStatus("Document restored");
     } else if (activeRecord) {
       editor.textContent = activeRecord.content;
-      documentTitleInput.value = activeRecord.title || "Untitled document";
+      documentTitleInput.value = activeRecord.name || activeRecord.title || "Untitled document";
       setStatus("Document restored");
     }
   } catch (error) {
@@ -2066,6 +2154,7 @@
   if (activeDocumentId) {
     updateActiveDocumentRecord(getEditorText());
   }
+  renderDocuments();
   window.setInterval(saveDocument, 2000);
   window.addEventListener("pagehide", saveDocument);
 })();

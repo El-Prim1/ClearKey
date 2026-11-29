@@ -14,7 +14,8 @@
   <body>
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#editor" id="brand-home" aria-label="ClearKey editor">ClearKey</a>
+        <a class="brand" href="#editor" id="brand-home" aria-label="ClearKey editor">ClearKey <span aria-hidden="true">·</span> <strong id="header-document-name">Untitled document</strong></a>
+        <div class="topbar-status" aria-live="polite" hidden><span class="saved-status"><span aria-hidden="true"></span><span id="header-save-status">Saved</span></span><span class="header-word-count"><strong id="header-word-count">0</strong> words</span></div>
         <nav class="topbar-nav" aria-label="Main navigation">
           <button class="nav-button" id="documents-nav" type="button" aria-current="false">Documents</button>
           <button class="nav-button" id="settings-nav" type="button" aria-current="false">Settings</button>
@@ -24,6 +25,36 @@
       <main>
       <div class="workspace app-view" id="editor-view" data-view="editor">
         <section class="editor-column" aria-label="Writing editor">
+          <div class="editor-metrics" id="check-info-bar" data-state="idle" aria-label="Document status and metrics">
+            <div class="metrics-row">
+              <div class="check-status-group metric-pill">
+                <span class="check-status-dot" aria-hidden="true"></span>
+                <strong id="check-status" role="status" aria-live="polite">Idle</strong>
+                <span id="check-status-hint" hidden></span>
+              </div>
+              <span class="metric-pill"><strong id="word-count">0</strong> words</span>
+              <span class="metric-pill"><strong id="character-count">0</strong> characters</span>
+              <span class="metric-pill token-metrics" aria-live="polite">Input <strong id="input-token-count">—</strong><span aria-hidden="true">•</span>Output <strong id="output-token-count">—</strong><span aria-hidden="true">•</span>Total <strong id="total-token-count">—</strong></span>
+              <span class="metric-pill cost-summary" id="cost-summary" aria-live="polite">Last check: — | Session: $0.0000</span>
+              <span class="metric-pill"><strong id="issue-count">0</strong> issues</span>
+              <div class="metrics-controls">
+                <label class="select-control"><span class="sr-only">Language</span><select id="language-select" aria-label="Language"><option value="auto">Auto-detect</option><option value="en">English</option><option value="ru">Russian</option><option value="kk">Kazakh</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="tr">Turkish</option><option value="uk">Ukrainian</option></select><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+                <label class="select-control tone-select"><span class="sr-only">Tone</span><select id="tone-select" aria-label="Tone"><option value="General">General</option><option value="Academic">Academic</option><option value="Business">Business</option><option value="Casual">Casual</option></select><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+                <label class="autocheck-control"><span>Auto-check</span><input id="auto-check" type="checkbox" aria-label="Auto-check"><span class="toggle" aria-hidden="true"></span></label>
+                <button class="check-button" id="check-button" type="button"><span>Check</span></button>
+              </div>
+              <div class="metric-actions">
+                <button class="text-action copy-action" type="button" aria-label="Copy document">Copy</button>
+                <button class="text-action clear-action" type="button" aria-label="Clear document">Clear</button>
+              </div>
+            </div>
+            <div class="legend-items metrics-legend" aria-label="Suggestion colors">
+              <span><svg class="legend-line legend-grammar" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Grammar + Punctuation</span>
+              <span><svg class="legend-line legend-spelling" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Spelling / Typo</span>
+              <span><svg class="legend-line legend-clarity" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Clarity</span>
+            </div>
+          </div>
+          <!-- Legacy toolbar retained only as an inert reference; controls now live in the top metrics bar.
           <div class="editor-toolbar">
             <div class="toolbar-selects">
               <label class="select-control">
@@ -69,24 +100,8 @@
                 <span>Check</span>
               </button>
             </div>
-            <div class="toolbar-word-count"><strong id="word-count">0</strong><span>words</span></div>
           </div>
-
-          <div class="check-info-bar" id="check-info-bar" data-state="idle">
-            <div class="check-status-group">
-              <span class="check-status-dot" aria-hidden="true"></span>
-              <strong id="check-status" role="status" aria-live="polite">Idle</strong>
-              <span id="check-status-hint" hidden></span>
-            </div>
-            <div class="check-usage" aria-live="polite" aria-label="Token usage">
-              Input <strong id="input-token-count">—</strong>
-              <span aria-hidden="true">·</span>
-              Output <strong id="output-token-count">—</strong>
-              <span aria-hidden="true">·</span>
-              Total <strong id="total-token-count">—</strong>
-            </div>
-            <p class="cost-summary" id="cost-summary" aria-live="polite">Last check: — | Session: $0.0000</p>
-          </div>
+          -->
 
           <div class="document-card">
             <div class="document-meta">
@@ -123,56 +138,53 @@
                 <span>Write freely. We’ll help you polish it.</span>
               </div>
             </div>
-            <div class="document-footer">
-              <span class="character-count"><span id="character-count">0</span> characters</span>
-              <div class="document-actions">
-                <button class="text-action copy-action" type="button">
-                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="7" y="6" width="9" height="11" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7" stroke="currentColor" stroke-width="1.5"/></svg>
-                  Copy
-                </button>
-                <span class="action-divider" aria-hidden="true"></span>
-                <button class="text-action clear-action" type="button">
-                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2m3 0-.7 10H5.7L5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 9v4m3-4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-                  Clear
-                </button>
+          </div>
+          <section class="suggestions-panel editor-suggestions" aria-labelledby="suggestions-heading">
+            <div class="panel-heading">
+              <div class="panel-title-wrap"><h2 id="suggestions-heading">Suggestions (<span id="suggestions-title-count">0</span>)</h2></div>
+            </div>
+            <div class="suggestions-content">
+              <div class="suggestions-empty" id="suggestions-empty">
+                <h3 id="suggestions-empty-title">Suggestions will appear here</h3>
+                <p id="suggestions-empty-description">Run a check to review grammar, spelling, and clarity.</p>
               </div>
+              <div class="suggestion-bulk-actions" id="suggestion-bulk-actions" hidden>
+                <button type="button" class="apply-all-button">Apply All</button>
+                <button type="button" class="ignore-all-button">Ignore All</button>
+              </div>
+              <ul class="suggestions-list" id="suggestions-list" aria-live="polite" hidden></ul>
             </div>
-          </div>
-          <div class="editor-hint"><span class="hint-sparkle" aria-hidden="true">✦</span> Your words stay yours. Always.</div>
-          <div class="suggestion-legend" aria-label="Suggestion colors and issue count">
-            <div class="legend-items">
-              <span><svg class="legend-line legend-grammar" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Grammar + Punctuation</span>
-              <span><svg class="legend-line legend-spelling" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Spelling / Typo</span>
-              <span><svg class="legend-line legend-clarity" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Clarity</span>
-            </div>
-            <span class="legend-total"><strong id="issue-count">0</strong> issues</span>
-          </div>
+          </section>
         </section>
 
-        <aside class="side-panel suggestions-panel" aria-labelledby="suggestions-heading">
-          <div class="panel-heading">
-            <div class="panel-title-wrap">
-              <span class="panel-icon suggestions-icon" aria-hidden="true">
-                <svg viewBox="0 0 20 20" fill="none">
-                  <path d="M10 2.8v2.4m0 9.6v2.4m7.2-7.2h-2.4m-9.6 0H2.8m12.3-5.1-1.7 1.7m-6.8 6.8-1.7 1.7m10.2 0-1.7-1.7m-6.8-6.8L4.9 4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-                  <circle cx="10" cy="10" r="3.3" stroke="currentColor" stroke-width="1.5"/>
-                </svg>
-              </span>
-              <h2 id="suggestions-heading">Suggestions (<span id="suggestions-title-count">0</span>)</h2>
+        <aside class="side-panel workspace-sidebar" aria-label="Workspace sidebar">
+          <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true">←</button>
+          <div class="sidebar-inner">
+            <div class="sidebar-search">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <input id="file-search" type="search" placeholder="Search files..." aria-label="Search files">
             </div>
-          </div>
-          <div class="suggestions-content">
-            <div class="suggestions-empty" id="suggestions-empty">
-              <h3 id="suggestions-empty-title">Suggestions will appear here</h3>
-              <p id="suggestions-empty-description">Run a check to review grammar, spelling, and clarity.</p>
+            <div class="sidebar-tabs" role="tablist" aria-label="Sidebar sections">
+              <button class="sidebar-tab is-active" id="documents-tab" type="button" role="tab" aria-selected="true">Documents</button>
+              <button class="sidebar-tab" id="settings-tab" type="button" role="tab" aria-selected="false">Settings</button>
             </div>
-            <div class="suggestion-bulk-actions" id="suggestion-bulk-actions" hidden>
-              <button type="button" class="apply-all-button">Apply All</button>
-              <button type="button" class="ignore-all-button">Ignore All</button>
-            </div>
-            <ul class="suggestions-list" id="suggestions-list" aria-live="polite" hidden></ul>
+            <section class="sidebar-section" id="sidebar-documents" role="tabpanel" aria-labelledby="documents-tab">
+              <div class="sidebar-section-heading"><span>FILES</span></div>
+              <div class="documents-tree" id="documents-tree"></div>
+              <div class="documents-empty sidebar-empty" id="sidebar-documents-empty">No documents yet.</div>
+              <div class="sidebar-create-actions">
+                <button class="sidebar-create-button" id="sidebar-new-file" type="button">+ New File</button>
+                <button class="sidebar-create-button" id="sidebar-new-folder" type="button">+ New Folder</button>
+              </div>
+            </section>
+            <section class="sidebar-section" id="sidebar-settings" role="tabpanel" aria-labelledby="settings-tab" hidden>
+              <div class="sidebar-section-heading"><span>SETTINGS</span></div>
+              <div id="sidebar-settings-content"></div>
+              <p class="sidebar-privacy">Your API key never leaves your browser.</p>
+            </section>
           </div>
         </aside>
+        <div class="sidebar-backdrop" id="sidebar-backdrop" hidden aria-hidden="true"></div>
       </div>
       <section class="app-view documents-view" id="documents-view" aria-labelledby="documents-title" hidden>
         <div class="page-heading">
@@ -222,6 +234,7 @@
               <legend>Provider</legend>
               <button type="button" data-provider-url="https://api.openai.com/v1">OpenAI</button>
               <button type="button" data-provider-url="https://api.groq.com/openai/v1">Groq</button>
+              <button type="button" data-provider-url="https://generativelanguage.googleapis.com/v1beta/openai/">Gemini</button>
               <button type="button" data-provider-url="https://api.deepseek.com/v1">DeepSeek</button>
               <button type="button" data-provider-url="">Custom</button>
             </fieldset>
@@ -234,7 +247,7 @@
               <input id="token-price" type="number" min="0" step="0.01" value="0.50" inputmode="decimal">
               <span class="price-hint" id="price-hint" hidden>Enter a valid non-negative price.</span>
             </div>
-            <p class="settings-privacy-note">Your API key is stored in this browser and sent directly to your chosen provider.</p>
+            <p class="settings-privacy-note">Your API key never leaves your browser.</p>
           </form>
         </div>
       </section>
