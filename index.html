@@ -21,6 +21,11 @@
       <div class="topbar-status" aria-live="polite" hidden><span class="saved-status"><span
             aria-hidden="true"></span><span id="header-save-status">Saved</span></span><span
           class="header-word-count"><strong id="header-word-count">0</strong> words</span></div>
+      <div class="topbar-actions">
+        <button class="text-action save-action" id="save-document" type="button" aria-label="Save document">Save</button>
+        <button class="text-action copy-action" type="button" aria-label="Copy document">Copy</button>
+        <button class="text-action clear-action" type="button" aria-label="Clear document">Clear</button>
+      </div>
       <nav class="topbar-nav" aria-label="Main navigation">
         <button class="nav-button" id="documents-nav" type="button" aria-current="false">Documents</button>
         <button class="nav-button" id="settings-nav" type="button" aria-current="false">Settings</button>
@@ -70,10 +75,6 @@
                 <label class="autocheck-control"><span>Auto-check</span><input id="auto-check" type="checkbox"
                     aria-label="Auto-check"><span class="toggle" aria-hidden="true"></span></label>
                 <button class="check-button" id="check-button" type="button"><span>Check</span></button>
-              </div>
-              <div class="metric-actions">
-                <button class="text-action copy-action" type="button" aria-label="Copy document">Copy</button>
-                <button class="text-action clear-action" type="button" aria-label="Clear document">Clear</button>
               </div>
             </div>
             <div class="legend-items metrics-legend" aria-label="Suggestion colors">
@@ -156,7 +157,7 @@
           </div>
           <div class="sidebar-content">
             <div class="sidebar-inner">
-              <div class="sidebar-tabs" role="tablist" aria-label="Sidebar sections">
+              <div class="sidebar-tabs" data-active="documents" role="tablist" aria-label="Sidebar sections">
                 <button class="sidebar-tab is-active" id="documents-tab" type="button" role="tab"
                   aria-selected="true">Documents</button>
                 <button class="sidebar-tab" id="settings-tab" type="button" role="tab"

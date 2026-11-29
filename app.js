@@ -12,6 +12,7 @@
   const headerDocumentName = document.querySelector("#header-document-name");
   const headerSaveStatus = document.querySelector("#header-save-status");
   const headerWordCount = document.querySelector("#header-word-count");
+  const saveButton = document.querySelector("#save-document");
   const copyButton = document.querySelector(".copy-action");
   const clearButton = document.querySelector(".clear-action");
   const checkButton = document.querySelector("#check-button");
@@ -320,6 +321,7 @@
     resetSuggestions();
     updateCounts();
     saveDocument();
+    renderDocuments();
     setView("editor");
     setStatus("Document opened");
     editor.focus();
@@ -337,6 +339,7 @@
     resetSuggestions();
     updateCounts();
     saveDocument();
+    renderDocuments();
     setView("editor");
     editor.focus();
     showToast("New document created.", "success");
@@ -1620,6 +1623,7 @@
   sidebarSettingsContent.append(settingsForm);
   const setSidebarTab = (tab) => {
     const settingsActive = tab === "settings";
+    document.querySelector(".sidebar-tabs").dataset.active = tab;
     documentsTab.classList.toggle("is-active", !settingsActive);
     settingsTab.classList.toggle("is-active", settingsActive);
     documentsTab.setAttribute("aria-selected", String(!settingsActive));
@@ -1855,8 +1859,10 @@
       document.title = `${documentTitleInput.value.trim() || "Untitled document"} — ClearKey`;
       storageErrorLogged = false;
       setStatus("Saved in this browser");
+      return true;
     } catch (error) {
       reportStorageError("save", error);
+      return false;
     }
   }
 
@@ -2089,6 +2095,12 @@
   });
 
   copyButton.addEventListener("click", copyDocument);
+
+  saveButton.addEventListener("click", () => {
+    if (saveDocument()) {
+      showToast("Document saved.", "success");
+    }
+  });
 
   clearButton.addEventListener("click", () => {
     if (getEditorText().trim() && !window.confirm("Clear all text in this document?")) {
