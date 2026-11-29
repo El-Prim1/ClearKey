@@ -1,46 +1,74 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="description" content="ClearKey — your key, your model, your words.">
-    <title>ClearKey — Your words, your way</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-  </head>
-  <body>
-    <div class="app-shell">
-      <header class="topbar">
-        <a class="brand" href="#editor" id="brand-home" aria-label="ClearKey editor">ClearKey <span aria-hidden="true">·</span> <strong id="header-document-name">Untitled document</strong></a>
-        <div class="topbar-status" aria-live="polite" hidden><span class="saved-status"><span aria-hidden="true"></span><span id="header-save-status">Saved</span></span><span class="header-word-count"><strong id="header-word-count">0</strong> words</span></div>
-        <nav class="topbar-nav" aria-label="Main navigation">
-          <button class="nav-button" id="documents-nav" type="button" aria-current="false">Documents</button>
-          <button class="nav-button" id="settings-nav" type="button" aria-current="false">Settings</button>
-        </nav>
-      </header>
 
-      <main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="ClearKey — your key, your model, your words.">
+  <title>ClearKey — Your words, your way</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#editor" id="brand-home" aria-label="ClearKey editor">ClearKey <span
+          aria-hidden="true">·</span> <strong id="header-document-name">Untitled document</strong></a>
+      <div class="topbar-status" aria-live="polite" hidden><span class="saved-status"><span
+            aria-hidden="true"></span><span id="header-save-status">Saved</span></span><span
+          class="header-word-count"><strong id="header-word-count">0</strong> words</span></div>
+      <nav class="topbar-nav" aria-label="Main navigation">
+        <button class="nav-button" id="documents-nav" type="button" aria-current="false">Documents</button>
+        <button class="nav-button" id="settings-nav" type="button" aria-current="false">Settings</button>
+      </nav>
+    </header>
+
+    <main>
       <div class="workspace app-view" id="editor-view" data-view="editor">
         <section class="editor-column" aria-label="Writing editor">
-          <div class="editor-metrics" id="check-info-bar" data-state="idle" aria-label="Document status and metrics">
+          <div class="editor-metrics" id="check-info-bar" aria-label="Document metrics">
             <div class="metrics-row">
-              <div class="check-status-group metric-pill">
-                <span class="check-status-dot" aria-hidden="true"></span>
-                <strong id="check-status" role="status" aria-live="polite">Idle</strong>
-                <span id="check-status-hint" hidden></span>
-              </div>
               <span class="metric-pill"><strong id="word-count">0</strong> words</span>
               <span class="metric-pill"><strong id="character-count">0</strong> characters</span>
-              <span class="metric-pill token-metrics" aria-live="polite">Input <strong id="input-token-count">—</strong><span aria-hidden="true">•</span>Output <strong id="output-token-count">—</strong><span aria-hidden="true">•</span>Total <strong id="total-token-count">—</strong></span>
-              <span class="metric-pill cost-summary" id="cost-summary" aria-live="polite">Last check: — | Session: $0.0000</span>
+              <span class="metric-pill token-metrics" aria-live="polite">Input <strong
+                  id="input-token-count">—</strong><span aria-hidden="true">•</span>Output <strong
+                  id="output-token-count">—</strong><span aria-hidden="true">•</span>Total <strong
+                  id="total-token-count">—</strong></span>
+              <span class="metric-pill cost-summary" id="cost-summary" aria-live="polite">Last check: — | Session:
+                $0.0000</span>
               <span class="metric-pill"><strong id="issue-count">0</strong> issues</span>
               <div class="metrics-controls">
-                <label class="select-control"><span class="sr-only">Language</span><select id="language-select" aria-label="Language"><option value="auto">Auto-detect</option><option value="en">English</option><option value="ru">Russian</option><option value="kk">Kazakh</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="tr">Turkish</option><option value="uk">Ukrainian</option></select><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
-                <label class="select-control tone-select"><span class="sr-only">Tone</span><select id="tone-select" aria-label="Tone"><option value="General">General</option><option value="Academic">Academic</option><option value="Business">Business</option><option value="Casual">Casual</option></select><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
-                <label class="autocheck-control"><span>Auto-check</span><input id="auto-check" type="checkbox" aria-label="Auto-check"><span class="toggle" aria-hidden="true"></span></label>
+                <label class="select-control"><span class="sr-only">Language</span><select id="language-select"
+                    aria-label="Language">
+                    <option value="auto">Auto-detect</option>
+                    <option value="en">English</option>
+                    <option value="ru">Russian</option>
+                    <option value="kk">Kazakh</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="tr">Turkish</option>
+                    <option value="uk">Ukrainian</option>
+                  </select><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                  </svg></label>
+                <label class="select-control tone-select"><span class="sr-only">Tone</span><select id="tone-select"
+                    aria-label="Tone">
+                    <option value="General">General</option>
+                    <option value="Academic">Academic</option>
+                    <option value="Business">Business</option>
+                    <option value="Casual">Casual</option>
+                  </select><svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                  </svg></label>
+                <label class="autocheck-control"><span>Auto-check</span><input id="auto-check" type="checkbox"
+                    aria-label="Auto-check"><span class="toggle" aria-hidden="true"></span></label>
                 <button class="check-button" id="check-button" type="button"><span>Check</span></button>
               </div>
               <div class="metric-actions">
@@ -49,59 +77,18 @@
               </div>
             </div>
             <div class="legend-items metrics-legend" aria-label="Suggestion colors">
-              <span><svg class="legend-line legend-grammar" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Grammar + Punctuation</span>
-              <span><svg class="legend-line legend-spelling" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Spelling / Typo</span>
-              <span><svg class="legend-line legend-clarity" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" /></svg>Clarity</span>
+              <span><svg class="legend-line legend-grammar" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true">
+                  <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" />
+                </svg>Grammar + Punctuation</span>
+              <span><svg class="legend-line legend-spelling" width="18" height="8" viewBox="0 0 18 8"
+                  aria-hidden="true">
+                  <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" />
+                </svg>Spelling / Typo</span>
+              <span><svg class="legend-line legend-clarity" width="18" height="8" viewBox="0 0 18 8" aria-hidden="true">
+                  <line x1="1" y1="4" x2="17" y2="4" stroke="currentColor" stroke-width="2" />
+                </svg>Clarity</span>
             </div>
           </div>
-          <!-- Legacy toolbar retained only as an inert reference; controls now live in the top metrics bar.
-          <div class="editor-toolbar">
-            <div class="toolbar-selects">
-              <label class="select-control">
-                <span class="sr-only">Language</span>
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/>
-                  <path d="M3.5 10h13M10 3c1.8 1.9 2.7 4.2 2.7 7s-.9 5.1-2.7 7c-1.8-1.9-2.7-4.2-2.7-7S8.2 4.9 10 3Z" stroke="currentColor" stroke-width="1.3"/>
-                </svg>
-                <select id="language-select" aria-label="Language">
-                  <option value="auto">Auto-detect</option>
-                  <option value="en">English</option>
-                  <option value="ru">Russian</option>
-                  <option value="kk">Kazakh</option>
-                  <option value="es">Spanish</option>
-                  <option value="fr">French</option>
-                  <option value="de">German</option>
-                  <option value="tr">Turkish</option>
-                  <option value="uk">Ukrainian</option>
-                </select>
-                <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </label>
-              <span class="toolbar-divider" aria-hidden="true"></span>
-              <label class="select-control tone-select">
-                <span class="tone-sparkle" aria-hidden="true">✳</span>
-                <span class="sr-only">Tone</span>
-                <select id="tone-select" aria-label="Tone">
-                  <option value="General">General</option>
-                  <option value="Academic">Academic</option>
-                  <option value="Business">Business</option>
-                  <option value="Casual">Casual</option>
-                </select>
-                <svg class="chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </label>
-            </div>
-            <div class="toolbar-actions">
-              <label class="autocheck-control">
-                <span>Auto-check</span>
-                <input id="auto-check" type="checkbox" aria-label="Auto-check">
-                <span class="toggle" aria-hidden="true"></span>
-              </label>
-              <button class="check-button" id="check-button" type="button">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 10.5 3.3 3.3L15.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Check</span>
-              </button>
-            </div>
-          </div>
-          -->
 
           <div class="document-card">
             <div class="document-meta">
@@ -121,18 +108,10 @@
                   <button class="try-sample-button" id="try-sample" type="button">Try with sample text</button>
                 </div>
               </div>
-              <div
-                id="writing-input"
-                contenteditable="true"
-                role="textbox"
-                aria-multiline="true"
-                aria-label="Your text"
+              <div id="writing-input" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Your text"
                 aria-placeholder="Start writing or paste your text here..."
-                data-placeholder="Start writing or paste your text here..."
-                data-empty="true"
-                tabindex="0"
-                spellcheck="true"
-              ></div>
+                data-placeholder="Start writing or paste your text here..." data-empty="true" tabindex="0"
+                spellcheck="true"></div>
               <div class="editor-watermark" aria-hidden="true">
                 <span class="watermark-mark">C</span>
                 <span>Write freely. We’ll help you polish it.</span>
@@ -141,7 +120,9 @@
           </div>
           <section class="suggestions-panel editor-suggestions" aria-labelledby="suggestions-heading">
             <div class="panel-heading">
-              <div class="panel-title-wrap"><h2 id="suggestions-heading">Suggestions (<span id="suggestions-title-count">0</span>)</h2></div>
+              <div class="panel-title-wrap">
+                <h2 id="suggestions-heading">Suggestions (<span id="suggestions-title-count">0</span>)</h2>
+              </div>
             </div>
             <div class="suggestions-content">
               <div class="suggestions-empty" id="suggestions-empty">
@@ -160,18 +141,26 @@
         <aside class="side-panel workspace-sidebar" aria-label="Workspace sidebar">
           <div class="sidebar-topbar">
             <div class="sidebar-search">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6" />
+                <path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
               <input id="file-search" type="search" placeholder="Search files..." aria-label="Search files">
             </div>
-            <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-tooltip="Collapse sidebar">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+            <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-label="Collapse sidebar"
+              aria-expanded="true" data-tooltip="Collapse sidebar">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m7 4 6 6-6 6" />
+              </svg>
             </button>
           </div>
           <div class="sidebar-content">
             <div class="sidebar-inner">
               <div class="sidebar-tabs" role="tablist" aria-label="Sidebar sections">
-                <button class="sidebar-tab is-active" id="documents-tab" type="button" role="tab" aria-selected="true">Documents</button>
-                <button class="sidebar-tab" id="settings-tab" type="button" role="tab" aria-selected="false">Settings</button>
+                <button class="sidebar-tab is-active" id="documents-tab" type="button" role="tab"
+                  aria-selected="true">Documents</button>
+                <button class="sidebar-tab" id="settings-tab" type="button" role="tab"
+                  aria-selected="false">Settings</button>
               </div>
               <section class="sidebar-section" id="sidebar-documents" role="tabpanel" aria-labelledby="documents-tab">
                 <div class="sidebar-section-heading"><span>FILES</span></div>
@@ -182,7 +171,8 @@
                   <button class="sidebar-create-button" id="sidebar-new-folder" type="button">+ New Folder</button>
                 </div>
               </section>
-              <section class="sidebar-section" id="sidebar-settings" role="tabpanel" aria-labelledby="settings-tab" hidden>
+              <section class="sidebar-section" id="sidebar-settings" role="tabpanel" aria-labelledby="settings-tab"
+                hidden>
                 <div class="sidebar-section-heading"><span>SETTINGS</span></div>
                 <div id="sidebar-settings-content"></div>
                 <p class="sidebar-privacy">Your API key never leaves your browser.</p>
@@ -219,20 +209,32 @@
           <form class="settings-form" id="settings-form" novalidate>
             <div class="settings-field">
               <label for="base-url">Base URL</label>
-              <input id="base-url" name="baseUrl" type="url" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1" autocomplete="url" spellcheck="false">
+              <input id="base-url" name="baseUrl" type="url" value="https://api.openai.com/v1"
+                placeholder="https://api.openai.com/v1" autocomplete="url" spellcheck="false">
             </div>
             <div class="settings-field">
               <label for="model-name">Model</label>
-              <input id="model-name" name="modelName" type="text" list="available-models" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+              <input id="model-name" name="modelName" type="text" list="available-models" placeholder="gpt-4o-mini"
+                autocomplete="off" spellcheck="false">
               <datalist id="available-models"></datalist>
             </div>
             <div class="settings-field">
               <label for="api-key">API Key</label>
               <div class="api-key-input">
-                <input id="api-key" name="apiKey" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
-                <button class="visibility-toggle" id="toggle-api-key" type="button" aria-label="Show API key" aria-pressed="false">
-                  <svg class="eye-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
-                  <svg class="eye-off-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden><path d="m3 3 14 14M8.6 5.2A8.8 8.8 0 0 1 10 5c4.8 0 7.5 5 7.5 5a13 13 0 0 1-2.1 2.7M5.2 5.7C3.4 7 2.5 10 2.5 10s2.7 5 7.5 5c.6 0 1.2-.1 1.7-.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input id="api-key" name="apiKey" type="password" placeholder="Paste your API key" autocomplete="off"
+                  spellcheck="false">
+                <button class="visibility-toggle" id="toggle-api-key" type="button" aria-label="Show API key"
+                  aria-pressed="false">
+                  <svg class="eye-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z" stroke="currentColor"
+                      stroke-width="1.5" stroke-linejoin="round" />
+                    <circle cx="10" cy="10" r="2" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                  <svg class="eye-off-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
+                    <path
+                      d="m3 3 14 14M8.6 5.2A8.8 8.8 0 0 1 10 5c4.8 0 7.5 5 7.5 5a13 13 0 0 1-2.1 2.7M5.2 5.7C3.4 7 2.5 10 2.5 10s2.7 5 7.5 5c.6 0 1.2-.1 1.7-.2"
+                      stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
                 </button>
               </div>
             </div>
@@ -240,12 +242,14 @@
               <legend>Provider</legend>
               <button type="button" data-provider-url="https://api.openai.com/v1">OpenAI</button>
               <button type="button" data-provider-url="https://api.groq.com/openai/v1">Groq</button>
-              <button type="button" data-provider-url="https://generativelanguage.googleapis.com/v1beta/openai/">Gemini</button>
+              <button type="button"
+                data-provider-url="https://generativelanguage.googleapis.com/v1beta/openai/">Gemini</button>
               <button type="button" data-provider-url="https://api.deepseek.com/v1">DeepSeek</button>
               <button type="button" data-provider-url="">Custom</button>
             </fieldset>
             <div class="settings-actions">
-              <button class="secondary-button test-key-button" id="test-key" type="submit"><span>Test Key</span></button>
+              <button class="secondary-button test-key-button" id="test-key" type="submit"><span>Test
+                  Key</span></button>
               <button class="secondary-button" id="fetch-models" type="button">Fetch Models</button>
             </div>
             <div class="settings-field price-settings-field">
@@ -257,7 +261,7 @@
           </form>
         </div>
       </section>
-      </main>
+    </main>
     <div class="suggestion-popup" id="suggestion-popup" role="dialog" aria-label="Suggestion details" hidden></div>
     <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
     <dialog class="setup-modal" id="setup-modal" aria-labelledby="setup-title" aria-describedby="setup-description">
@@ -268,7 +272,8 @@
         </div>
         <button class="setup-close-button" id="setup-close" type="button" aria-label="Close setup">×</button>
       </div>
-      <p class="setup-description" id="setup-description">Connect your OpenAI-compatible provider. Your settings stay in this browser.</p>
+      <p class="setup-description" id="setup-description">Connect your OpenAI-compatible provider. Your settings stay in
+        this browser.</p>
       <ol class="setup-progress" aria-label="Setup steps">
         <li class="is-active" data-step-indicator="1"><span>1</span><small>Base URL</small></li>
         <li data-step-indicator="2"><span>2</span><small>Model</small></li>
@@ -277,7 +282,8 @@
       <p class="setup-test-status" id="setup-test-status" role="status" aria-live="polite"></p>
       <section class="setup-step-panel" data-setup-step="1">
         <label for="setup-base-url">1. Paste your Base URL</label>
-        <input id="setup-base-url" type="url" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1" autocomplete="url" spellcheck="false">
+        <input id="setup-base-url" type="url" value="https://api.openai.com/v1" placeholder="https://api.openai.com/v1"
+          autocomplete="url" spellcheck="false">
         <p>Use your provider's OpenAI-compatible API base URL.</p>
       </section>
       <section class="setup-step-panel" data-setup-step="2" hidden>
@@ -287,9 +293,13 @@
       </section>
       <section class="setup-step-panel" data-setup-step="3" hidden>
         <label for="setup-api-key">3. Paste your API key</label>
-        <input id="setup-api-key" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
+        <input id="setup-api-key" type="password" placeholder="Paste your API key" autocomplete="off"
+          spellcheck="false">
         <button class="setup-test-button" id="setup-test-key" type="button">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 10.5 3.3 3.3L15.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m5 10.5 3.3 3.3L15.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
           <span>Test Key</span>
         </button>
         <p>Your key is stored locally and sent only to your configured provider.</p>
@@ -304,5 +314,6 @@
       </div>
     </dialog>
     <script src="app.js"></script>
-  </body>
+</body>
+
 </html>

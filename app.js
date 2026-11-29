@@ -17,9 +17,6 @@
   const checkButton = document.querySelector("#check-button");
   const checkButtonLabel = checkButton.querySelector("span");
   const autoCheckInput = document.querySelector("#auto-check");
-  const checkInfoBar = document.querySelector("#check-info-bar");
-  const checkStatus = document.querySelector("#check-status");
-  const checkStatusHint = document.querySelector("#check-status-hint");
   const inputTokenCount = document.querySelector("#input-token-count");
   const outputTokenCount = document.querySelector("#output-token-count");
   const totalTokenCount = document.querySelector("#total-token-count");
@@ -1244,16 +1241,6 @@
     showToast("All suggestions ignored.", "success");
   }
 
-  function setCheckStatus(message, state) {
-    checkStatus.textContent = message;
-    checkInfoBar.dataset.state = state;
-  }
-
-  function setCheckStatusHint(message) {
-    checkStatusHint.textContent = message;
-    checkStatusHint.hidden = !message;
-  }
-
   function getTokenPrice() {
     const rawPrice = tokenPriceInput.value.trim();
     if (!rawPrice) {
@@ -1330,26 +1317,17 @@
     pendingAutoCheck = false;
 
     if (!autoCheckInput.checked) {
-      setCheckStatusHint("");
       return;
     }
 
     if (!apiKeyInput.value.trim()) {
-      setCheckStatus("Idle", "idle");
-      setCheckStatusHint("Add your API key to enable checking");
       return;
     }
 
     if (getEditorText().trim().length < 10) {
-      setCheckStatus("Idle", "idle");
-      setCheckStatusHint("Enter at least 10 characters to auto-check.");
       return;
     }
 
-    setCheckStatusHint("");
-    if (!checkInProgress) {
-      setCheckStatus("Idle", "idle");
-    }
     autoCheckTimer = window.setTimeout(() => {
       autoCheckTimer = 0;
       checkText({ automatic: true });
@@ -1369,8 +1347,6 @@
     autoCheckTimer = 0;
     const text = getEditorText();
     if (!text.trim()) {
-      setCheckStatus("Error", "error");
-      setCheckStatusHint("");
       if (automatic) {
         return;
       }
@@ -1382,27 +1358,19 @@
     const apiKey = apiKeyInput.value.trim();
     if (!apiKey) {
       if (automatic) {
-        setCheckStatus("Idle", "idle");
-        setCheckStatusHint("Add your API key to enable checking");
         return;
       }
-      setCheckStatus("Error", "error");
-      setCheckStatusHint("");
       showToast("Enter an API key before checking.", "error");
       apiKeyInput.focus();
       return;
     }
 
     if (automatic && text.trim().length < 10) {
-      setCheckStatus("Idle", "idle");
-      setCheckStatusHint("Enter at least 10 characters to auto-check.");
       return;
     }
 
     const model = modelNameInput.value.trim();
     if (!model) {
-      setCheckStatus("Error", "error");
-      setCheckStatusHint("");
       showToast("Enter a model name before checking.", "error");
       modelNameInput.focus();
       return;
@@ -1412,16 +1380,12 @@
     try {
       endpoint = getApiEndpoint("chat/completions");
     } catch (error) {
-      setCheckStatus("Error", "error");
-      setCheckStatusHint("");
       showToast(error.message, "error");
       baseUrlInput.focus();
       return;
     }
 
     checkInProgress = true;
-    setCheckStatus("Checking...", "checking");
-    setCheckStatusHint("");
     checkButton.disabled = true;
     checkButton.classList.add("is-loading");
     checkButtonLabel.textContent = "Checking…";
@@ -1453,7 +1417,6 @@
 
       const responseText = await response.text();
       if (!response.ok) {
-        setCheckStatus("Error", "error");
         const providerMessage = getProviderErrorMessage(responseText);
         if (response.status === 401) {
           showToast(
@@ -1507,10 +1470,7 @@
 
       const result = parseSuggestions(content, text);
       if (getEditorText() !== text) {
-        if (automatic) {
-          setCheckStatus("Idle", "idle");
-        } else {
-          setCheckStatus("Error", "error");
+        if (!automatic) {
           showToast("Text changed while checking. Run Check again to review the latest version.", "error");
         }
         return;
@@ -1520,7 +1480,6 @@
       renderEditorHighlights(text, activeSuggestions);
       updateCounts();
       renderSuggestions(activeSuggestions);
-      setCheckStatus(`${result.suggestions.length} issues found`, "success");
       console.log("ClearKey suggestions:", {
         detected_language: result.detectedLanguage,
         suggestions: activeSuggestions
@@ -1542,7 +1501,6 @@
         );
       }
     } catch (error) {
-      setCheckStatus("Error", "error");
       if (error.name === "AbortError") {
         showToast("Check timed out. Try again or verify the provider endpoint.", "error");
       } else if (error instanceof TypeError) {
@@ -1642,10 +1600,6 @@
     window.clearTimeout(autoCheckTimer);
     autoCheckTimer = 0;
     pendingAutoCheck = false;
-    setCheckStatusHint("");
-    if (!checkInProgress) {
-      setCheckStatus("Idle", "idle");
-    }
   });
 
   tokenPriceInput.addEventListener("input", updateCostSummary);
@@ -2010,9 +1964,6 @@
     updateCounts();
     resetSuggestions();
     setStatus("Unsaved changes");
-    if (!checkInProgress) {
-      setCheckStatus("Idle", "idle");
-    }
     scheduleAutoCheck();
   });
 

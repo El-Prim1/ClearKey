@@ -341,40 +341,15 @@ main {
   font-size: 10px;
 }
 
-.check-status-group,
 .check-usage {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-.check-status-group strong,
 .check-usage strong {
   color: #303030;
   font-weight: 600;
-}
-
-.check-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #9ca3af;
-}
-
-.check-info-bar[data-state="checking"] .check-status-dot {
-  background: #6b7280;
-}
-
-.check-info-bar[data-state="success"] .check-status-dot {
-  background: #4b7f5a;
-}
-
-.check-info-bar[data-state="error"] .check-status-dot {
-  background: var(--grammar);
-}
-
-#check-status-hint {
-  color: var(--muted);
 }
 
 .cost-summary {
@@ -2313,10 +2288,6 @@ main {
 .metric-pill strong {
   color: var(--ink);
   font-weight: 600;
-}
-
-.metrics-row .check-status-group {
-  gap: 5px;
 }
 
 .token-metrics span {
