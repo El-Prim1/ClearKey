@@ -50,7 +50,6 @@
   const documentsEmpty = document.querySelector("#sidebar-documents-empty");
   const documentsNav = document.querySelector("#documents-nav");
   const settingsNav = document.querySelector("#settings-nav");
-  const brandHome = document.querySelector("#brand-home");
   const newDocumentButton = document.querySelector("#new-document");
   const emptyNewDocumentButton = document.querySelector("#empty-new-document");
   const setupModal = document.querySelector("#setup-modal");
@@ -301,7 +300,6 @@
     settingsView.hidden = view !== "settings";
     documentsNav.setAttribute("aria-current", String(view === "documents"));
     settingsNav.setAttribute("aria-current", String(view === "settings"));
-    brandHome.setAttribute("aria-current", String(view === "editor"));
     if (view === "documents") {
       renderDocuments();
     }
@@ -1614,10 +1612,6 @@
 
   documentsNav.addEventListener("click", () => setView("documents"));
   settingsNav.addEventListener("click", () => setView("settings"));
-  brandHome.addEventListener("click", (event) => {
-    event.preventDefault();
-    setView("editor");
-  });
   newDocumentButton.addEventListener("click", createNewDocument);
   emptyNewDocumentButton.addEventListener("click", createNewDocument);
   sidebarSettingsContent.append(settingsForm);
