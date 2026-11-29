@@ -158,30 +158,36 @@
         </section>
 
         <aside class="side-panel workspace-sidebar" aria-label="Workspace sidebar">
-          <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true">←</button>
-          <div class="sidebar-inner">
+          <div class="sidebar-topbar">
             <div class="sidebar-search">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
               <input id="file-search" type="search" placeholder="Search files..." aria-label="Search files">
             </div>
-            <div class="sidebar-tabs" role="tablist" aria-label="Sidebar sections">
-              <button class="sidebar-tab is-active" id="documents-tab" type="button" role="tab" aria-selected="true">Documents</button>
-              <button class="sidebar-tab" id="settings-tab" type="button" role="tab" aria-selected="false">Settings</button>
-            </div>
-            <section class="sidebar-section" id="sidebar-documents" role="tabpanel" aria-labelledby="documents-tab">
-              <div class="sidebar-section-heading"><span>FILES</span></div>
-              <div class="documents-tree" id="documents-tree"></div>
-              <div class="documents-empty sidebar-empty" id="sidebar-documents-empty">No documents yet.</div>
-              <div class="sidebar-create-actions">
-                <button class="sidebar-create-button" id="sidebar-new-file" type="button">+ New File</button>
-                <button class="sidebar-create-button" id="sidebar-new-folder" type="button">+ New Folder</button>
+            <button class="sidebar-collapse" id="sidebar-collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-tooltip="Collapse sidebar">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6" /></svg>
+            </button>
+          </div>
+          <div class="sidebar-content">
+            <div class="sidebar-inner">
+              <div class="sidebar-tabs" role="tablist" aria-label="Sidebar sections">
+                <button class="sidebar-tab is-active" id="documents-tab" type="button" role="tab" aria-selected="true">Documents</button>
+                <button class="sidebar-tab" id="settings-tab" type="button" role="tab" aria-selected="false">Settings</button>
               </div>
-            </section>
-            <section class="sidebar-section" id="sidebar-settings" role="tabpanel" aria-labelledby="settings-tab" hidden>
-              <div class="sidebar-section-heading"><span>SETTINGS</span></div>
-              <div id="sidebar-settings-content"></div>
-              <p class="sidebar-privacy">Your API key never leaves your browser.</p>
-            </section>
+              <section class="sidebar-section" id="sidebar-documents" role="tabpanel" aria-labelledby="documents-tab">
+                <div class="sidebar-section-heading"><span>FILES</span></div>
+                <div class="documents-tree" id="documents-tree"></div>
+                <div class="documents-empty sidebar-empty" id="sidebar-documents-empty">No documents yet.</div>
+                <div class="sidebar-create-actions">
+                  <button class="sidebar-create-button" id="sidebar-new-file" type="button">+ New File</button>
+                  <button class="sidebar-create-button" id="sidebar-new-folder" type="button">+ New Folder</button>
+                </div>
+              </section>
+              <section class="sidebar-section" id="sidebar-settings" role="tabpanel" aria-labelledby="settings-tab" hidden>
+                <div class="sidebar-section-heading"><span>SETTINGS</span></div>
+                <div id="sidebar-settings-content"></div>
+                <p class="sidebar-privacy">Your API key never leaves your browser.</p>
+              </section>
+            </div>
           </div>
         </aside>
         <div class="sidebar-backdrop" id="sidebar-backdrop" hidden aria-hidden="true"></div>

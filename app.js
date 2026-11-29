@@ -78,6 +78,8 @@
   const sidebarNewFileButton = document.querySelector("#sidebar-new-file");
   const sidebarNewFolderButton = document.querySelector("#sidebar-new-folder");
   const sidebarBackdrop = document.querySelector("#sidebar-backdrop");
+  let sidebarTransitioning = false;
+  let sidebarTransitionTimer = 0;
   let storageErrorLogged = false;
   let settingsSaveErrorLogged = false;
   let toastTimer = 0;
@@ -1673,11 +1675,28 @@
   };
   documentsTab.addEventListener("click", () => setSidebarTab("documents"));
   settingsTab.addEventListener("click", () => setSidebarTab("settings"));
+  const finishSidebarTransition = () => {
+    if (!sidebarTransitioning) return;
+    window.clearTimeout(sidebarTransitionTimer);
+    sidebarTransitionTimer = 0;
+    sidebarTransitioning = false;
+    sidebar.classList.remove("is-transitioning");
+  };
   const setSidebarCollapsed = (collapsed, persist = true) => {
+    if (persist && sidebarTransitioning) return;
+    const wasCollapsed = sidebar.classList.contains("is-collapsed");
+    if (persist && wasCollapsed !== collapsed) {
+      sidebarTransitioning = true;
+      sidebar.classList.add("is-transitioning");
+      window.clearTimeout(sidebarTransitionTimer);
+      sidebarTransitionTimer = window.setTimeout(finishSidebarTransition, 500);
+    }
     sidebar.classList.toggle("is-collapsed", collapsed);
+    sidebar.classList.toggle("is-transitioning", sidebarTransitioning);
+    editorView.classList.toggle("sidebar-collapsed", collapsed);
     sidebarCollapseButton.setAttribute("aria-expanded", String(!collapsed));
     sidebarCollapseButton.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
-    sidebarCollapseButton.textContent = collapsed ? "<" : ">";
+    sidebarCollapseButton.dataset.tooltip = collapsed ? "Expand sidebar" : "Collapse sidebar";
     if (sidebarBackdrop) sidebarBackdrop.hidden = collapsed;
     if (persist) {
       try {
@@ -1687,10 +1706,18 @@
       }
     }
   };
+  sidebar.addEventListener("transitionend", (event) => {
+    if (event.target === sidebar && event.propertyName === "width") {
+      finishSidebarTransition();
+    }
+  });
   sidebarCollapseButton.addEventListener("click", () => {
+    if (sidebarTransitioning) return;
     setSidebarCollapsed(!sidebar.classList.contains("is-collapsed"));
   });
-  sidebarBackdrop?.addEventListener("click", () => setSidebarCollapsed(true));
+  sidebarBackdrop?.addEventListener("click", () => {
+    if (!sidebarTransitioning) setSidebarCollapsed(true);
+  });
   try {
     setSidebarCollapsed(localStorage.getItem(sidebarStorageKey) === "true", false);
   } catch (error) {
