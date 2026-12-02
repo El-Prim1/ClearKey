@@ -1997,7 +1997,6 @@ main {
     padding-left: 20px;
   }
 
-  .writing-heading-actions,
   .keyboard-hint {
     display: none;
   }
@@ -2482,6 +2481,7 @@ main {
   }
 
   .topbar-actions {
+    margin-top: 10px;
     margin-left: 0;
   }
 }
@@ -2909,5 +2909,28 @@ main {
     inset: 72px 0 0;
     display: block !important;
     background: rgba(26, 26, 26, .18);
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    align-content: center;
+  }
+
+  .brand {
+    max-width: 100%;
+    margin-top: 5px;
+  }
+
+  .topbar-actions {
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  .topbar-actions .text-action {
+    min-height: 29px;
   }
 }
