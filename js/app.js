@@ -7,6 +7,7 @@ import {
   sidebarStorageKey
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
+import { formatTokenCount } from "./services/usage/tokens.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -1251,10 +1252,6 @@ import { getWordTotal } from "./core/text-utils.js";
 
     const price = Number(rawPrice);
     return Number.isFinite(price) && price >= 0 ? price : null;
-  }
-
-  function formatTokenCount(count) {
-    return count.toLocaleString();
   }
 
   function updateCostSummary() {
