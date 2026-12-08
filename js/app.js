@@ -6,6 +6,7 @@ import {
   activeDocumentStorageKey,
   sidebarStorageKey
 } from "./core/constants.js";
+import { getWordTotal } from "./core/text-utils.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -204,10 +205,7 @@ import {
     }
   }
 
-  function getWordTotal(text) {
-    const trimmed = text.trim();
-    return trimmed ? trimmed.split(/\s+/u).length : 0;
-  }
+
 
   function saveDocumentIndex() {
     try {
