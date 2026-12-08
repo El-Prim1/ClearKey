@@ -9,6 +9,7 @@ import {
 import { getWordTotal } from "./core/text-utils.js";
 import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
+import { suggestionsOverlap } from "./features/suggestions/validation.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -1120,18 +1121,7 @@ import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
     selection.addRange(range);
   }
 
-  function suggestionsOverlap(first, second) {
-    if (first.start === first.end && second.start === second.end) {
-      return first.start === second.start;
-    }
-    if (first.start === first.end) {
-      return first.start > second.start && first.start < second.end;
-    }
-    if (second.start === second.end) {
-      return second.start > first.start && second.start < first.end;
-    }
-    return first.start < second.end && second.start < first.end;
-  }
+
 
   function applySuggestion(key, notify = true) {
     const suggestion = activeSuggestions.find((item) => item.key === key);
