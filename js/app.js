@@ -7,7 +7,7 @@ import {
   sidebarStorageKey
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
-import { formatTokenCount } from "./services/usage/tokens.js";
+import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -1271,20 +1271,6 @@ import { formatTokenCount } from "./services/usage/tokens.js";
       ? "—"
       : `$${((sessionTokens / 1000000) * price).toFixed(4)}`;
     costSummary.textContent = `Last check: ${formatTokenCount(lastUsage.totalTokens)} tokens ~ ${lastCost} | Session: ${sessionTotal}`;
-  }
-
-  function getUsageCount(usage, names) {
-    if (!usage || typeof usage !== "object") {
-      return null;
-    }
-
-    for (const name of names) {
-      const value = usage[name];
-      if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
-        return Math.round(value);
-      }
-    }
-    return null;
   }
 
   function recordTokenUsage(usage, inputText, outputText) {
