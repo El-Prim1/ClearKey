@@ -1,10 +1,13 @@
+import {
+  storageKey,
+  settingsStorageKey,
+  setupDismissedStorageKey,
+  documentsStorageKey,
+  activeDocumentStorageKey,
+  sidebarStorageKey
+} from "./core/constants.js";
+
 (() => {
-  const storageKey = "clearkey.currentDocument";
-  const settingsStorageKey = "clearkey.settings";
-  const setupDismissedStorageKey = "clearkey.setupDismissed";
-  const documentsStorageKey = "clearkey.documents";
-  const activeDocumentStorageKey = "clearkey.activeDocument";
-  const sidebarStorageKey = "clearkey.sidebarCollapsed";
   const editor = document.querySelector("#writing-input");
   const wordCount = document.querySelector("#word-count");
   const characterCount = document.querySelector("#character-count");
