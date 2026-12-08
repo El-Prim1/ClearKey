@@ -8,6 +8,7 @@ import {
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
 import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
+import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -434,30 +435,7 @@ import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
     return getApiEndpoint("models");
   }
 
-  function getProviderErrorMessage(responseText) {
-    if (!responseText) {
-      return "";
-    }
 
-    try {
-      const payload = JSON.parse(responseText);
-      if (payload && payload.error) {
-        if (typeof payload.error === "string") {
-          return payload.error;
-        }
-        if (typeof payload.error.message === "string") {
-          return payload.error.message;
-        }
-      }
-      if (payload && typeof payload.message === "string") {
-        return payload.message;
-      }
-    } catch {
-      // Non-JSON provider errors are shown as plain text below.
-    }
-
-    return responseText.replace(/\s+/g, " ").trim().slice(0, 240);
-  }
 
   function setSetupTestStatus(message, state) {
     setupTestStatus.textContent = message;
