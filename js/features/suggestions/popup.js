@@ -18,3 +18,15 @@ export function positionSuggestionPopup(suggestionPopup, popupAnchor) {
   suggestionPopup.style.left = `${left}px`;
   suggestionPopup.style.top = `${top}px`;
 }
+
+export function createPopupAction(label, action, key, className) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.dataset.popupAction = action;
+  if (key) {
+    button.dataset.suggestionKey = key;
+  }
+  button.textContent = label;
+  return button;
+}
