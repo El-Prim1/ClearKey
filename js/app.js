@@ -13,7 +13,7 @@ import { suggestionsOverlap } from "./features/suggestions/validation.js";
 import { parseSuggestions } from "./features/suggestions/parser.js";
 import { renderEditorHighlights, clearEditorHighlights } from "./features/suggestions/highlights.js";
 import { renderSuggestions } from "./features/suggestions/render.js";
-import { positionSuggestionPopup } from "./features/suggestions/popup.js";
+import { positionSuggestionPopup, createPopupAction } from "./features/suggestions/popup.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -739,17 +739,7 @@ import { positionSuggestionPopup } from "./features/suggestions/popup.js";
 
 
 
-  function createPopupAction(label, action, key, className) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = className;
-    button.dataset.popupAction = action;
-    if (key) {
-      button.dataset.suggestionKey = key;
-    }
-    button.textContent = label;
-    return button;
-  }
+
 
   function openSuggestionPopup(highlight) {
     let keys;
