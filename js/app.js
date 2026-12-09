@@ -19,6 +19,7 @@ import { renderSuggestions } from "./features/suggestions/render.js";
 import { resetSuggestions as resetSuggestionState } from "./features/suggestions/reset.js";
 import { positionSuggestionPopup, createPopupAction } from "./features/suggestions/popup.js";
 import { setStatus as updateStatus } from "./ui/status.js";
+import { createToast } from "./ui/toast.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
 (() => {
@@ -70,6 +71,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   const toggleApiKeyButton = document.querySelector("#toggle-api-key");
   const testKeyButton = document.querySelector("#test-key");
   const toast = document.querySelector("#toast");
+  const showToast = createToast(toast);
   const documentTitleInput = document.querySelector("#document-title");
   const countElements = {
     wordCount,
@@ -114,7 +116,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   let sidebarTransitionTimer = 0;
   let storageErrorLogged = false;
   let settingsSaveErrorLogged = false;
-  let toastTimer = 0;
   let activeSuggestions = [];
   let popupAnchor = null;
   let popupCloseTimer = 0;
@@ -130,15 +131,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   let currentView = "editor";
   let fetchedModels = [];
 
-  function showToast(message, type) {
-    window.clearTimeout(toastTimer);
-    toast.className = `toast toast-${type}`;
-    toast.textContent = message;
-    toast.hidden = false;
-    toastTimer = window.setTimeout(() => {
-      toast.hidden = true;
-    }, type === "error" ? 10000 : 6000);
-  }
 
   function showSetupStep(step) {
     currentSetupStep = step;
