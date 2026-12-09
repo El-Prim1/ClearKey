@@ -10,6 +10,7 @@ import { getWordTotal } from "./core/text-utils.js";
 import { setCaretAtTextOffset } from "./features/editor/selection.js";
 import { getEditorText } from "./features/editor/text.js";
 import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
+import { getTokenPrice } from "./services/usage/costs.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { suggestionsOverlap } from "./features/suggestions/validation.js";
 import { parseSuggestions } from "./features/suggestions/parser.js";
@@ -902,18 +903,8 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     showToast("All suggestions ignored.", "success");
   }
 
-  function getTokenPrice() {
-    const rawPrice = tokenPriceInput.value.trim();
-    if (!rawPrice) {
-      return null;
-    }
-
-    const price = Number(rawPrice);
-    return Number.isFinite(price) && price >= 0 ? price : null;
-  }
-
   function updateCostSummary() {
-    const price = getTokenPrice();
+    const price = getTokenPrice(tokenPriceInput);
     priceHint.hidden = price !== null;
     tokenPriceInput.setAttribute("aria-invalid", String(price === null));
 
