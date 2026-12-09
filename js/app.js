@@ -18,6 +18,7 @@ import { renderSuggestions } from "./features/suggestions/render.js";
 import { resetSuggestions as resetSuggestionState } from "./features/suggestions/reset.js";
 import { positionSuggestionPopup, createPopupAction } from "./features/suggestions/popup.js";
 import { setStatus as updateStatus } from "./ui/status.js";
+import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -69,6 +70,13 @@ import { setStatus as updateStatus } from "./ui/status.js";
   const testKeyButton = document.querySelector("#test-key");
   const toast = document.querySelector("#toast");
   const documentTitleInput = document.querySelector("#document-title");
+  const countElements = {
+    wordCount,
+    headerWordCount,
+    characterCount,
+    headerDocumentName,
+    documentTitleInput
+  };
   const editorView = document.querySelector("#editor-view");
   const documentsView = document.querySelector("#documents-view");
   const settingsView = document.querySelector("#settings-view");
@@ -340,7 +348,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
     documentTitleInput.value = record.name || record.title || "Untitled document";
     editor.textContent = record.content || "";
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
-    updateCounts();
+    updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
     renderDocuments();
     setView("editor");
@@ -358,7 +366,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
     documentTitleInput.value = "Untitled document";
     editor.replaceChildren();
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
-    updateCounts();
+    updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
     renderDocuments();
     setView("editor");
@@ -378,7 +386,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
       documentTitleInput.value = "Untitled document";
       editor.replaceChildren();
       activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
-      updateCounts();
+      updateEditorCounts(editor, countElements, getEditorText);
       try {
         localStorage.setItem(storageKey, "");
       } catch (error) {
@@ -842,7 +850,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
     closeSuggestionPopup();
     activeSuggestions = remaining;
     renderEditorHighlights(editor, updatedText, remaining);
-    updateCounts();
+    updateEditorCounts(editor, countElements, getEditorText);
     renderSuggestions(suggestionElements, remaining);
     saveDocument();
     setCaretAtTextOffset(editor, suggestion.start + suggestion.replacement.length);
@@ -1113,7 +1121,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
       closeSuggestionPopup();
       activeSuggestions = result.suggestions;
       renderEditorHighlights(editor, text, activeSuggestions);
-      updateCounts();
+      updateEditorCounts(editor, countElements, getEditorText);
       renderSuggestions(suggestionElements, activeSuggestions);
       console.log("ClearKey suggestions:", {
         detected_language: result.detectedLanguage,
@@ -1423,7 +1431,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
     const sampleText = "Yesterday, the team have finish the report and we was happy with it's results. Their going to share it tomorrow however nobody know what the numbers means.";
     editor.textContent = sampleText;
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
-    updateCounts();
+    updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
     editor.focus();
     setCaretAtTextOffset(editor, sampleText.length);
@@ -1451,16 +1459,6 @@ import { setStatus as updateStatus } from "./ui/status.js";
 
 
 
-
-  function updateCounts() {
-    const text = getEditorText(editor);
-    const trimmedText = text.trim();
-    wordCount.textContent = trimmedText ? String(trimmedText.split(/\s+/u).length) : "0";
-    headerWordCount.textContent = wordCount.textContent;
-    characterCount.textContent = String(Array.from(text).length);
-    headerDocumentName.textContent = documentTitleInput.value.trim() || "Untitled document";
-    editor.dataset.empty = String(text.length === 0);
-  }
 
   function reportStorageError(action, error) {
     updateStatus(statusElements, "Local save unavailable");
@@ -1523,7 +1521,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
     });
 
     if (!lastInsertedNode) {
-      updateCounts();
+      updateEditorCounts(editor, countElements, getEditorText);
       return;
     }
 
@@ -1586,7 +1584,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
   }
 
   editor.addEventListener("input", () => {
-    updateCounts();
+    updateEditorCounts(editor, countElements, getEditorText);
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateStatus(statusElements, "Unsaved changes");
     scheduleAutoCheck();
@@ -1727,7 +1725,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
     }
     editor.replaceChildren();
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
-    updateCounts();
+    updateEditorCounts(editor, countElements, getEditorText);
     scheduleAutoCheck();
     updateStatus(statusElements, "Document cleared");
     saveDocument();
@@ -1756,7 +1754,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
     reportStorageError("restore", error);
   }
 
-  updateCounts();
+  updateEditorCounts(editor, countElements, getEditorText);
   if (activeDocumentId && !documents.some((item) => item.id === activeDocumentId)) {
     activeDocumentId = null;
   }
