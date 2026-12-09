@@ -9,7 +9,7 @@ import {
 import { getWordTotal } from "./core/text-utils.js";
 import { setCaretAtTextOffset } from "./features/editor/selection.js";
 import { getEditorText } from "./features/editor/text.js";
-import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
+import { createTokenUsageRecorder } from "./services/usage/record.js";
 import { getTokenPrice } from "./services/usage/costs.js";
 import { createCostSummaryUpdater } from "./services/usage/cost-summary.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
@@ -138,6 +138,15 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     costSummary,
     getLastUsage: () => lastUsage,
     getSessionTokens: () => sessionTokens
+  });
+
+  const recordTokenUsage = createTokenUsageRecorder({
+    inputTokenCount,
+    outputTokenCount,
+    totalTokenCount,
+    setLastUsage: (usage) => { lastUsage = usage; },
+    addSessionTokens: (count) => { sessionTokens += count; },
+    updateCostSummary
   });
 
 
@@ -902,29 +911,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     renderEditorHighlights(editor, getEditorText(editor), activeSuggestions);
     renderSuggestions(suggestionElements, activeSuggestions);
     showToast("All suggestions ignored.", "success");
-  }
-
-  function recordTokenUsage(usage, inputText, outputText) {
-    const reportedInput = getUsageCount(usage, ["prompt_tokens", "input_tokens"]);
-    const reportedOutput = getUsageCount(usage, ["completion_tokens", "output_tokens"]);
-    const totalReported = getUsageCount(usage, ["total_tokens"]);
-    const hasReportedBreakdown = reportedInput !== null && reportedOutput !== null;
-    const inputTokens = hasReportedBreakdown
-      ? reportedInput
-      : Math.ceil(inputText.length / 4);
-    const outputTokens = hasReportedBreakdown
-      ? reportedOutput
-      : Math.ceil(outputText.length / 4);
-    const totalTokens = hasReportedBreakdown && totalReported !== null
-      ? totalReported
-      : inputTokens + outputTokens;
-
-    lastUsage = { inputTokens, outputTokens, totalTokens };
-    sessionTokens += totalTokens;
-    inputTokenCount.textContent = formatTokenCount(inputTokens);
-    outputTokenCount.textContent = formatTokenCount(outputTokens);
-    totalTokenCount.textContent = formatTokenCount(totalTokens);
-    updateCostSummary();
   }
 
   function scheduleAutoCheck() {
