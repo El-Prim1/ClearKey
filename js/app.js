@@ -12,6 +12,7 @@ import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { suggestionsOverlap } from "./features/suggestions/validation.js";
 import { parseSuggestions } from "./features/suggestions/parser.js";
 import { renderEditorHighlights, clearEditorHighlights } from "./features/suggestions/highlights.js";
+import { renderSuggestions } from "./features/suggestions/render.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -43,6 +44,16 @@ import { renderEditorHighlights, clearEditorHighlights } from "./features/sugges
   const suggestionCount = document.querySelector("#suggestions-title-count");
   const issueCount = document.querySelector("#issue-count");
   const suggestionBulkActions = document.querySelector("#suggestion-bulk-actions");
+  const suggestionElements = {
+    suggestionsList,
+    suggestionCount,
+    issueCount,
+    suggestionBulkActions,
+    suggestionsEmpty,
+    suggestionsContent,
+    suggestionsEmptyTitle,
+    suggestionsEmptyDescription
+  };
   const suggestionPopup = document.querySelector("#suggestion-popup");
   const settingsForm = document.querySelector("#settings-form");
   const baseUrlInput = document.querySelector("#base-url");
@@ -687,77 +698,7 @@ import { renderEditorHighlights, clearEditorHighlights } from "./features/sugges
 
 
 
-  function renderSuggestions(suggestions) {
-    suggestionsList.replaceChildren();
-    suggestionCount.textContent = String(suggestions.length);
-    issueCount.textContent = String(suggestions.length);
-    suggestionBulkActions.hidden = suggestions.length === 0;
 
-    if (suggestions.length === 0) {
-      suggestionsEmpty.hidden = false;
-      suggestionsList.hidden = true;
-      suggestionsContent.classList.remove("has-suggestions");
-      suggestionsEmptyTitle.textContent = "No suggestions found";
-      suggestionsEmptyDescription.textContent = "Your text looks good as written.";
-      return;
-    }
-
-    suggestionsEmpty.hidden = true;
-    suggestionsList.hidden = false;
-    suggestionsContent.classList.add("has-suggestions");
-
-    suggestions.forEach((suggestion) => {
-      const item = document.createElement("li");
-      item.className = "suggestion-card";
-
-      const heading = document.createElement("div");
-      heading.className = "suggestion-card-heading";
-      const category = document.createElement("span");
-      category.className = `suggestion-category suggestion-category-${suggestion.category}`;
-      category.textContent = suggestion.category === "spelling" ? "Spelling / Typo" : suggestion.category;
-      heading.append(category);
-      const suggestionId = document.createElement("small");
-      suggestionId.textContent = `#${suggestion.id}`;
-      heading.append(suggestionId);
-
-      const textPair = document.createElement("div");
-      textPair.className = "suggestion-text-pair";
-      const originalLabel = document.createElement("span");
-      originalLabel.textContent = "Original";
-      const original = document.createElement("p");
-      original.className = "suggestion-original";
-      original.textContent = suggestion.original;
-      const replacementLabel = document.createElement("span");
-      replacementLabel.textContent = "Suggestion";
-      const replacement = document.createElement("p");
-      replacement.className = "suggestion-replacement";
-      replacement.textContent = suggestion.replacement;
-      textPair.append(originalLabel, original, replacementLabel, replacement);
-
-      const explanation = document.createElement("p");
-      explanation.className = "suggestion-explanation";
-      explanation.textContent = suggestion.explanation;
-      const actions = document.createElement("div");
-      actions.className = "suggestion-card-actions";
-      const applyButton = document.createElement("button");
-      applyButton.type = "button";
-      applyButton.className = "apply-suggestion-button";
-      applyButton.dataset.suggestionKey = suggestion.key;
-      applyButton.dataset.suggestionAction = "apply";
-      applyButton.textContent = "Apply";
-      const ignoreButton = document.createElement("button");
-      ignoreButton.type = "button";
-      ignoreButton.className = "ignore-suggestion-button";
-      ignoreButton.dataset.suggestionKey = suggestion.key;
-      ignoreButton.dataset.suggestionAction = "ignore";
-      ignoreButton.textContent = "Ignore";
-      actions.append(applyButton, ignoreButton);
-      item.dataset.category = suggestion.category;
-      item.classList.add(`suggestion-card-${suggestion.category}`);
-      item.append(heading, textPair, explanation, actions);
-      suggestionsList.append(item);
-    });
-  }
 
   function resetSuggestions() {
     activeSuggestions = [];
@@ -997,7 +938,7 @@ import { renderEditorHighlights, clearEditorHighlights } from "./features/sugges
     activeSuggestions = remaining;
     renderEditorHighlights(editor, updatedText, remaining);
     updateCounts();
-    renderSuggestions(remaining);
+    renderSuggestions(suggestionElements, remaining);
     saveDocument();
     setCaretAtTextOffset(suggestion.start + suggestion.replacement.length);
     if (notify) {
@@ -1014,7 +955,7 @@ import { renderEditorHighlights, clearEditorHighlights } from "./features/sugges
     closeSuggestionPopup();
     activeSuggestions = activeSuggestions.filter((suggestion) => suggestion.key !== key);
     renderEditorHighlights(editor, getEditorText(), activeSuggestions);
-    renderSuggestions(activeSuggestions);
+    renderSuggestions(suggestionElements, activeSuggestions);
     if (notify) {
       showToast("Suggestion ignored.", "success");
     }
@@ -1044,7 +985,7 @@ import { renderEditorHighlights, clearEditorHighlights } from "./features/sugges
     closeSuggestionPopup();
     activeSuggestions = [];
     renderEditorHighlights(editor, getEditorText(), activeSuggestions);
-    renderSuggestions(activeSuggestions);
+    renderSuggestions(suggestionElements, activeSuggestions);
     showToast("All suggestions ignored.", "success");
   }
 
@@ -1268,7 +1209,7 @@ import { renderEditorHighlights, clearEditorHighlights } from "./features/sugges
       activeSuggestions = result.suggestions;
       renderEditorHighlights(editor, text, activeSuggestions);
       updateCounts();
-      renderSuggestions(activeSuggestions);
+      renderSuggestions(suggestionElements, activeSuggestions);
       console.log("ClearKey suggestions:", {
         detected_language: result.detectedLanguage,
         suggestions: activeSuggestions
