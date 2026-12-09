@@ -8,6 +8,7 @@ import {
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
 import { setCaretAtTextOffset } from "./features/editor/selection.js";
+import { getEditorText } from "./features/editor/text.js";
 import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { suggestionsOverlap } from "./features/suggestions/validation.js";
@@ -242,7 +243,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     }
   }
 
-  function updateActiveDocumentRecord(text = getEditorText()) {
+  function updateActiveDocumentRecord(text = getEditorText(editor)) {
     if (!activeDocumentId) {
       if (!text.trim()) {
         return;
@@ -346,7 +347,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   }
 
   function createNewDocument() {
-    if (getEditorText().trim() && !window.confirm("Save this document and create a new one?")) {
+    if (getEditorText(editor).trim() && !window.confirm("Save this document and create a new one?")) {
       return;
     }
 
@@ -808,7 +809,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
       return false;
     }
 
-    const text = getEditorText();
+    const text = getEditorText(editor);
     if (text.slice(suggestion.start, suggestion.end) !== suggestion.original) {
       activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
       showToast("This suggestion no longer matches the text. Run Check again.", "error");
@@ -856,7 +857,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
     closeSuggestionPopup();
     activeSuggestions = activeSuggestions.filter((suggestion) => suggestion.key !== key);
-    renderEditorHighlights(editor, getEditorText(), activeSuggestions);
+    renderEditorHighlights(editor, getEditorText(editor), activeSuggestions);
     renderSuggestions(suggestionElements, activeSuggestions);
     if (notify) {
       showToast("Suggestion ignored.", "success");
@@ -886,7 +887,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   function ignoreAllSuggestions() {
     closeSuggestionPopup();
     activeSuggestions = [];
-    renderEditorHighlights(editor, getEditorText(), activeSuggestions);
+    renderEditorHighlights(editor, getEditorText(editor), activeSuggestions);
     renderSuggestions(suggestionElements, activeSuggestions);
     showToast("All suggestions ignored.", "success");
   }
@@ -956,7 +957,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
       return;
     }
 
-    if (getEditorText().trim().length < 10) {
+    if (getEditorText(editor).trim().length < 10) {
       return;
     }
 
@@ -977,7 +978,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
     window.clearTimeout(autoCheckTimer);
     autoCheckTimer = 0;
-    const text = getEditorText();
+    const text = getEditorText(editor);
     if (!text.trim()) {
       if (automatic) {
         return;
@@ -1101,7 +1102,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
       }
 
       const result = parseSuggestions(content, text);
-      if (getEditorText() !== text) {
+      if (getEditorText(editor) !== text) {
         if (!automatic) {
           showToast("Text changed while checking. Run Check again to review the latest version.", "error");
         }
@@ -1413,7 +1414,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   });
 
   trySampleButton.addEventListener("click", () => {
-    if (getEditorText().trim() && !window.confirm("Replace your current text with the sample paragraph?")) {
+    if (getEditorText(editor).trim() && !window.confirm("Replace your current text with the sample paragraph?")) {
       return;
     }
 
@@ -1445,13 +1446,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   updateCostSummary();
   maybeOpenSetupModal();
 
-  function getEditorText() {
-    const text = editor.innerText.replace(/\r\n?/g, "\n");
-    if ((!editor.textContent && !text.trim()) || editor.innerHTML === "\n") {
-      return "";
-    }
-    return text;
-  }
+
 
   function setStatus(message) {
     documentStatus.textContent = message;
@@ -1459,7 +1454,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   }
 
   function updateCounts() {
-    const text = getEditorText();
+    const text = getEditorText(editor);
     const trimmedText = text.trim();
     wordCount.textContent = trimmedText ? String(trimmedText.split(/\s+/u).length) : "0";
     headerWordCount.textContent = wordCount.textContent;
@@ -1478,7 +1473,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
   function saveDocument() {
     try {
-      const text = getEditorText();
+      const text = getEditorText(editor);
       localStorage.setItem(storageKey, text);
       updateActiveDocumentRecord(text);
       document.title = `${documentTitleInput.value.trim() || "Untitled document"} — ClearKey`;
@@ -1561,7 +1556,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   }
 
   async function copyDocument() {
-    const text = getEditorText();
+    const text = getEditorText(editor);
     if (!text.trim()) {
       setStatus("There is no text to copy");
       showToast("Write something before copying.", "error");
@@ -1728,7 +1723,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   });
 
   clearButton.addEventListener("click", () => {
-    if (getEditorText().trim() && !window.confirm("Clear all text in this document?")) {
+    if (getEditorText(editor).trim() && !window.confirm("Clear all text in this document?")) {
       return;
     }
     editor.replaceChildren();
@@ -1767,7 +1762,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     activeDocumentId = null;
   }
   if (activeDocumentId) {
-    updateActiveDocumentRecord(getEditorText());
+    updateActiveDocumentRecord(getEditorText(editor));
   }
   renderDocuments();
   window.setInterval(saveDocument, 2000);
