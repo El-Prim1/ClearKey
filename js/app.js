@@ -11,6 +11,7 @@ import { setCaretAtTextOffset } from "./features/editor/selection.js";
 import { getEditorText } from "./features/editor/text.js";
 import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
 import { getTokenPrice } from "./services/usage/costs.js";
+import { createCostSummaryUpdater } from "./services/usage/cost-summary.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { suggestionsOverlap } from "./features/suggestions/validation.js";
 import { parseSuggestions } from "./features/suggestions/parser.js";
@@ -130,6 +131,14 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   let selectedFolderId = null;
   let currentView = "editor";
   let fetchedModels = [];
+
+  const updateCostSummary = createCostSummaryUpdater({
+    tokenPriceInput,
+    priceHint,
+    costSummary,
+    getLastUsage: () => lastUsage,
+    getSessionTokens: () => sessionTokens
+  });
 
 
   function showSetupStep(step) {
@@ -893,25 +902,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     renderEditorHighlights(editor, getEditorText(editor), activeSuggestions);
     renderSuggestions(suggestionElements, activeSuggestions);
     showToast("All suggestions ignored.", "success");
-  }
-
-  function updateCostSummary() {
-    const price = getTokenPrice(tokenPriceInput);
-    priceHint.hidden = price !== null;
-    tokenPriceInput.setAttribute("aria-invalid", String(price === null));
-
-    if (!lastUsage) {
-      costSummary.textContent = `Last check: — | Session: ${price === null ? "—" : `$${((sessionTokens / 1000000) * price).toFixed(4)}`}`;
-      return;
-    }
-
-    const lastCost = price === null
-      ? "—"
-      : `$${((lastUsage.totalTokens / 1000000) * price).toFixed(4)}`;
-    const sessionTotal = price === null
-      ? "—"
-      : `$${((sessionTokens / 1000000) * price).toFixed(4)}`;
-    costSummary.textContent = `Last check: ${formatTokenCount(lastUsage.totalTokens)} tokens ~ ${lastCost} | Session: ${sessionTotal}`;
   }
 
   function recordTokenUsage(usage, inputText, outputText) {
