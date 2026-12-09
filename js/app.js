@@ -14,6 +14,7 @@ import { suggestionsOverlap } from "./features/suggestions/validation.js";
 import { parseSuggestions } from "./features/suggestions/parser.js";
 import { renderEditorHighlights, clearEditorHighlights } from "./features/suggestions/highlights.js";
 import { renderSuggestions } from "./features/suggestions/render.js";
+import { resetSuggestions as resetSuggestionState } from "./features/suggestions/reset.js";
 import { positionSuggestionPopup, createPopupAction } from "./features/suggestions/popup.js";
 
 (() => {
@@ -335,7 +336,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     activeDocumentId = record.id;
     documentTitleInput.value = record.name || record.title || "Untitled document";
     editor.textContent = record.content || "";
-    resetSuggestions();
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateCounts();
     saveDocument();
     renderDocuments();
@@ -353,7 +354,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     documentTitleInput.value = "Untitled document";
     editor.replaceChildren();
-    resetSuggestions();
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateCounts();
     saveDocument();
     renderDocuments();
@@ -373,7 +374,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
       activeDocumentId = null;
       documentTitleInput.value = "Untitled document";
       editor.replaceChildren();
-      resetSuggestions();
+      activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
       updateCounts();
       try {
         localStorage.setItem(storageKey, "");
@@ -702,20 +703,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
 
 
-  function resetSuggestions() {
-    activeSuggestions = [];
-    clearEditorHighlights(editor);
-    closeSuggestionPopup();
-    suggestionsList.replaceChildren();
-    suggestionCount.textContent = "0";
-    issueCount.textContent = "0";
-    suggestionBulkActions.hidden = true;
-    suggestionsEmpty.hidden = false;
-    suggestionsList.hidden = true;
-    suggestionsContent.classList.remove("has-suggestions");
-    suggestionsEmptyTitle.textContent = "Nothing to suggest — yet";
-    suggestionsEmptyDescription.textContent = "Your writing suggestions will show up here once you start.";
-  }
+
 
   function closeSuggestionPopup() {
     window.clearTimeout(popupCloseTimer);
@@ -822,7 +810,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
     const text = getEditorText();
     if (text.slice(suggestion.start, suggestion.end) !== suggestion.original) {
-      resetSuggestions();
+      activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
       showToast("This suggestion no longer matches the text. Run Check again.", "error");
       return false;
     }
@@ -1431,7 +1419,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
     const sampleText = "Yesterday, the team have finish the report and we was happy with it's results. Their going to share it tomorrow however nobody know what the numbers means.";
     editor.textContent = sampleText;
-    resetSuggestions();
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateCounts();
     saveDocument();
     editor.focus();
@@ -1605,7 +1593,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
   editor.addEventListener("input", () => {
     updateCounts();
-    resetSuggestions();
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     setStatus("Unsaved changes");
     scheduleAutoCheck();
   });
@@ -1744,7 +1732,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
       return;
     }
     editor.replaceChildren();
-    resetSuggestions();
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateCounts();
     scheduleAutoCheck();
     setStatus("Document cleared");
