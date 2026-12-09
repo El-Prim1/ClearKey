@@ -7,6 +7,7 @@ import {
   sidebarStorageKey
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
+import { setCaretAtTextOffset } from "./features/editor/selection.js";
 import { formatTokenCount, getUsageCount } from "./services/usage/tokens.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { suggestionsOverlap } from "./features/suggestions/validation.js";
@@ -809,66 +810,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     positionSuggestionPopup(suggestionPopup, popupAnchor);
   }
 
-  function setCaretAtTextOffset(offset) {
-    editor.focus();
-    const selection = window.getSelection();
-    if (!selection) {
-      return;
-    }
 
-    let consumed = 0;
-    let targetNode = null;
-    let targetOffset = 0;
-
-    function findPosition(node) {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const length = node.nodeValue.length;
-        if (offset <= consumed + length) {
-          targetNode = node;
-          targetOffset = Math.max(0, offset - consumed);
-          return true;
-        }
-        consumed += length;
-        return false;
-      }
-
-      if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "BR") {
-        const parent = node.parentNode;
-        const index = Array.prototype.indexOf.call(parent.childNodes, node);
-        if (offset === consumed) {
-          targetNode = parent;
-          targetOffset = index;
-          return true;
-        }
-        consumed += 1;
-        if (offset === consumed) {
-          targetNode = parent;
-          targetOffset = index + 1;
-          return true;
-        }
-        return false;
-      }
-
-      for (const child of node.childNodes) {
-        if (findPosition(child)) {
-          return true;
-        }
-      }
-      return false;
-    }
-
-    findPosition(editor);
-    const range = document.createRange();
-    if (targetNode) {
-      range.setStart(targetNode, targetOffset);
-    } else {
-      range.selectNodeContents(editor);
-      range.collapse(false);
-    }
-    range.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(range);
-  }
 
 
 
@@ -912,7 +854,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     updateCounts();
     renderSuggestions(suggestionElements, remaining);
     saveDocument();
-    setCaretAtTextOffset(suggestion.start + suggestion.replacement.length);
+    setCaretAtTextOffset(editor, suggestion.start + suggestion.replacement.length);
     if (notify) {
       showToast("Suggestion applied.", "success");
     }
@@ -1493,7 +1435,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     updateCounts();
     saveDocument();
     editor.focus();
-    setCaretAtTextOffset(sampleText.length);
+    setCaretAtTextOffset(editor, sampleText.length);
     scheduleAutoCheck();
     showToast(
       apiKeyInput.value.trim()
