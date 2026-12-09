@@ -21,6 +21,7 @@ import { resetSuggestions as resetSuggestionState } from "./features/suggestions
 import { positionSuggestionPopup, createPopupAction } from "./features/suggestions/popup.js";
 import { setStatus as updateStatus } from "./ui/status.js";
 import { createToast } from "./ui/toast.js";
+import { createSetupTestStatus } from "./ui/setup-test-status.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
 (() => {
@@ -73,6 +74,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   const testKeyButton = document.querySelector("#test-key");
   const toast = document.querySelector("#toast");
   const showToast = createToast(toast);
+  const setSetupTestStatus = createSetupTestStatus(setupTestStatus);
   const documentTitleInput = document.querySelector("#document-title");
   const countElements = {
     wordCount,
@@ -475,15 +477,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   }
 
 
-
-  function setSetupTestStatus(message, state) {
-    setupTestStatus.textContent = message;
-    if (state) {
-      setupTestStatus.dataset.state = state;
-    } else {
-      delete setupTestStatus.dataset.state;
-    }
-  }
 
   function focusSettingInput(input) {
     if (!setupModal.open) {
