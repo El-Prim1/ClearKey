@@ -10,7 +10,7 @@ function appendTextWithBreaks(container, text) {
   });
 }
 
-function renderEditorHighlights(editor, text, suggestions) {
+export function renderEditorHighlights(editor, text, suggestions) {
   editor.replaceChildren();
   const points = new Set([0, text.length]);
   suggestions.forEach((suggestion) => {
@@ -58,7 +58,7 @@ function renderEditorHighlights(editor, text, suggestions) {
   editor.dataset.empty = String(text.length === 0);
 }
 
-function clearEditorHighlights(editor) {
+export function clearEditorHighlights(editor) {
   Array.from(editor.querySelectorAll(".suggestion-highlight")).forEach((highlight) => {
     if (highlight.classList.contains("suggestion-insertion-marker")) {
       highlight.remove();
