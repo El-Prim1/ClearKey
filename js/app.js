@@ -17,6 +17,7 @@ import { renderEditorHighlights, clearEditorHighlights } from "./features/sugges
 import { renderSuggestions } from "./features/suggestions/render.js";
 import { resetSuggestions as resetSuggestionState } from "./features/suggestions/reset.js";
 import { positionSuggestionPopup, createPopupAction } from "./features/suggestions/popup.js";
+import { setStatus as updateStatus } from "./ui/status.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -25,6 +26,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   const documentStatus = document.querySelector("#document-status");
   const headerDocumentName = document.querySelector("#header-document-name");
   const headerSaveStatus = document.querySelector("#header-save-status");
+  const statusElements = { documentStatus, headerSaveStatus };
   const headerWordCount = document.querySelector("#header-word-count");
   const saveButton = document.querySelector("#save-document");
   const copyButton = document.querySelector(".copy-action");
@@ -342,7 +344,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     saveDocument();
     renderDocuments();
     setView("editor");
-    setStatus("Document opened");
+    updateStatus(statusElements, "Document opened");
     editor.focus();
   }
 
@@ -1448,10 +1450,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 
 
 
-  function setStatus(message) {
-    documentStatus.textContent = message;
-    headerSaveStatus.textContent = message.replace(/^All changes saved$/u, "Saved").replace(/^Saved in this browser$/u, "Saved");
-  }
+
 
   function updateCounts() {
     const text = getEditorText(editor);
@@ -1464,7 +1463,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   }
 
   function reportStorageError(action, error) {
-    setStatus("Local save unavailable");
+    updateStatus(statusElements, "Local save unavailable");
     if (!storageErrorLogged) {
       console.error(`ClearKey could not ${action} the document in local storage.`, error);
       storageErrorLogged = true;
@@ -1478,7 +1477,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
       updateActiveDocumentRecord(text);
       document.title = `${documentTitleInput.value.trim() || "Untitled document"} — ClearKey`;
       storageErrorLogged = false;
-      setStatus("Saved in this browser");
+      updateStatus(statusElements, "Saved in this browser");
       return true;
     } catch (error) {
       reportStorageError("save", error);
@@ -1558,7 +1557,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   async function copyDocument() {
     const text = getEditorText(editor);
     if (!text.trim()) {
-      setStatus("There is no text to copy");
+      updateStatus(statusElements, "There is no text to copy");
       showToast("Write something before copying.", "error");
       return;
     }
@@ -1568,19 +1567,19 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
         throw new Error("Clipboard API is unavailable");
       }
       await navigator.clipboard.writeText(text);
-      setStatus("Copied to clipboard");
+      updateStatus(statusElements, "Copied to clipboard");
       showToast("Copied to clipboard.", "success");
     } catch (clipboardError) {
       try {
         if (copyWithFallback(text)) {
-          setStatus("Copied to clipboard");
+          updateStatus(statusElements, "Copied to clipboard");
           showToast("Copied to clipboard.", "success");
           return;
         }
       } catch (fallbackError) {
         console.error("ClearKey clipboard fallback failed.", fallbackError);
       }
-      setStatus("Copy failed — allow clipboard access");
+      updateStatus(statusElements, "Copy failed — allow clipboard access");
       console.error("ClearKey could not copy the document to the clipboard.", clipboardError);
       showToast("Copy failed. Allow clipboard access and try again.", "error");
     }
@@ -1589,7 +1588,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
   editor.addEventListener("input", () => {
     updateCounts();
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
-    setStatus("Unsaved changes");
+    updateStatus(statusElements, "Unsaved changes");
     scheduleAutoCheck();
   });
 
@@ -1730,7 +1729,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateCounts();
     scheduleAutoCheck();
-    setStatus("Document cleared");
+    updateStatus(statusElements, "Document cleared");
     saveDocument();
     editor.focus();
     showToast("Document cleared.", "success");
@@ -1747,11 +1746,11 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
         activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         documentTitleInput.value = "Untitled document";
       }
-      setStatus("Document restored");
+      updateStatus(statusElements, "Document restored");
     } else if (activeRecord) {
       editor.textContent = activeRecord.content;
       documentTitleInput.value = activeRecord.name || activeRecord.title || "Untitled document";
-      setStatus("Document restored");
+      updateStatus(statusElements, "Document restored");
     }
   } catch (error) {
     reportStorageError("restore", error);
