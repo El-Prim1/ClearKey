@@ -13,6 +13,7 @@ import { createTokenUsageRecorder } from "./services/usage/record.js";
 import { getTokenPrice } from "./services/usage/costs.js";
 import { createCostSummaryUpdater } from "./services/usage/cost-summary.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
+import { getApiEndpoint } from "./services/ai/endpoints.js";
 import { suggestionsOverlap } from "./features/suggestions/validation.js";
 import { parseSuggestions } from "./features/suggestions/parser.js";
 import { renderEditorHighlights, clearEditorHighlights } from "./features/suggestions/highlights.js";
@@ -444,36 +445,8 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     }
   }
 
-  function getApiEndpoint(path) {
-    let url;
-    try {
-      url = new URL(baseUrlInput.value.trim());
-    } catch {
-      throw new Error("Enter a valid Base URL.");
-    }
-
-    if (url.protocol !== "https:" && url.protocol !== "http:") {
-      throw new Error("Base URL must use HTTPS.");
-    }
-    if (url.username || url.password || url.search || url.hash) {
-      throw new Error("Base URL cannot include credentials, query parameters, or a fragment.");
-    }
-
-    const isLoopback = url.hostname === "localhost"
-      || url.hostname === "127.0.0.1"
-      || url.hostname === "::1"
-      || url.hostname === "[::1]";
-    if (url.protocol === "http:" && !isLoopback) {
-      throw new Error("Use HTTPS for remote providers. HTTP is allowed only for localhost.");
-    }
-
-    const basePath = url.pathname.replace(/\/+$/, "");
-    url.pathname = `${basePath}/${path}`;
-    return url.href;
-  }
-
   function getModelsEndpoint() {
-    return getApiEndpoint("models");
+    return getApiEndpoint(baseUrlInput.value, "models");
   }
 
 
@@ -973,7 +946,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
 
     let endpoint;
     try {
-      endpoint = getApiEndpoint("chat/completions");
+      endpoint = getApiEndpoint(baseUrlInput.value, "chat/completions");
     } catch (error) {
       showToast(error.message, "error");
       baseUrlInput.focus();
