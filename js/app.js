@@ -1021,7 +1021,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     setSidebarCollapsed(false, false);
   }
   documentsViewController.bindSearch();
-  sidebarNewFileButton.addEventListener("click", createNewDocument);
+  documentsViewController.bindNewFileCreation(sidebarNewFileButton, createNewDocument);
   documentsViewController.bindFolderCreation(sidebarNewFolderButton, (name, parentId) => {
     documentsIndexStorage.createFolderRecord(name, parentId);
     documentsViewController.renderDocuments();
