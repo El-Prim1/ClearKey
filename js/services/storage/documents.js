@@ -97,7 +97,7 @@ export function createDocumentsIndexStorage({
 
     const now = new Date().toISOString();
     const documents = getDocuments();
-    const existing = documents.find((item) => item.id === activeDocumentId);
+    const existing = getDocumentRecord(activeDocumentId);
     if (existing) {
       const changed = existing.name !== title || existing.content !== text;
       existing.type = "file";
@@ -136,7 +136,7 @@ export function createDocumentsIndexStorage({
   }
 
   function renameDocumentRecord(documentId, name) {
-    const record = getDocuments().find((item) => item.id === documentId);
+    const record = getDocumentRecord(documentId);
     if (!record) {
       return false;
     }
@@ -148,7 +148,7 @@ export function createDocumentsIndexStorage({
 
   function deleteDocumentRecord(documentId) {
     const documents = getDocuments();
-    if (!documents.some((item) => item.id === documentId)) {
+    if (!getDocumentRecord(documentId)) {
       return false;
     }
     setDocuments(documents.filter((item) => item.id !== documentId));
@@ -160,7 +160,10 @@ export function createDocumentsIndexStorage({
   }
 
   function toggleFolderExpanded(folderId) {
-    const record = getDocuments().find((item) => item.id === folderId && item.type === "folder");
+    const record = getDocumentRecord(folderId);
+    if (!record || record.type !== "folder") {
+      return false;
+    }
     if (!record) {
       return false;
     }
