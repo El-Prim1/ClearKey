@@ -1008,7 +1008,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       finishSidebarTransition();
     }
   });
-  sidebarCollapseButton.addEventListener("click", () => {
+  documentsViewController.bindSidebarCollapse(sidebarCollapseButton, () => {
     if (sidebarTransitioning) return;
     setSidebarCollapsed(!sidebar.classList.contains("is-collapsed"));
   });
