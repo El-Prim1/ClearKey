@@ -205,14 +205,14 @@ import { createDocumentsView } from "./features/documents/view.js";
 
 
   function openDocument(documentId) {
-    const record = documentsIndexStorage.getDocumentRecord(documentId);
+    const record = documentsIndexStorage.activateDocument(documentId);
     if (!record) {
       showToast("That document could not be found.", "error");
       documentsViewController.renderDocuments();
       return;
     }
 
-    activeDocumentId = record.id;
+
     documentTitleInput.value = record.name || record.title || "Untitled document";
     editor.textContent = record.content || "";
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
