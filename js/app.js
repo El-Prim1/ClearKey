@@ -10,6 +10,7 @@ import { getEditorText } from "./features/editor/text.js";
 import { createTokenUsageRecorder } from "./services/usage/record.js";
 import { getTokenPrice } from "./services/usage/costs.js";
 import { createCostSummaryUpdater } from "./services/usage/cost-summary.js";
+import { fetchAvailableModels } from "./services/ai/models.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { getApiEndpoint } from "./services/ai/endpoints.js";
 import { createSystemPrompt } from "./services/ai/system-prompt.js";
@@ -412,27 +413,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     button.disabled = true;
     button.textContent = "Fetching…";
     try {
-      const response = await fetch(endpoint, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${apiKey}` },
-        cache: "no-store",
-        credentials: "omit",
-        redirect: "error"
-      });
-      if (!response.ok) {
-        const providerMessage = getProviderErrorMessage(await response.text());
-        throw new Error(providerMessage
-          ? `Provider error (${response.status}): ${providerMessage}`
-          : `Provider returned HTTP ${response.status}.`);
-      }
-
-      const payload = await response.json();
-      if (!payload || !Array.isArray(payload.data)) {
-        throw new Error("The provider response did not contain a models list.");
-      }
-      fetchedModels = payload.data
-        .map((item) => item && item.id)
-        .filter((id) => typeof id === "string" && id.trim());
+      fetchedModels = await fetchAvailableModels(endpoint, apiKey);
       const modelList = document.querySelector("#available-models");
       modelList.replaceChildren();
       fetchedModels.forEach((model) => {
