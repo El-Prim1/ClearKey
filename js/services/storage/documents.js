@@ -12,6 +12,12 @@ export function createDocumentsIndexStorage({
     return getDocuments().find((item) => item.id === documentId) || null;
   }
 
+  function createActiveDocumentId() {
+    const activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setActiveDocumentId(activeDocumentId);
+    return activeDocumentId;
+  }
+
   function saveDocumentIndex() {
     try {
       const documents = getDocuments();
@@ -68,8 +74,7 @@ export function createDocumentsIndexStorage({
       if (!text.trim()) {
         return;
       }
-      activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      setActiveDocumentId(activeDocumentId);
+      activeDocumentId = createActiveDocumentId();
     }
 
     const now = new Date().toISOString();
@@ -148,6 +153,7 @@ export function createDocumentsIndexStorage({
 
   return {
     getDocumentRecord,
+    createActiveDocumentId,
     saveDocumentIndex,
     loadDocuments,
     updateActiveDocumentRecord,
