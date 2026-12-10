@@ -137,6 +137,13 @@ export function createDocumentsView({
     button.addEventListener("click", onToggle);
   }
 
+  function bindSidebarBackdrop(backdrop, onCollapse) {
+    if (!backdrop) {
+      return;
+    }
+    backdrop.addEventListener("click", onCollapse);
+  }
+
   function mountSettingsForm(container, form) {
     container.append(form);
   }
@@ -194,5 +201,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation, bindSidebarTabs, bindNewFileCreation, mountSettingsForm, bindSidebarCollapse };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation, bindSidebarTabs, bindNewFileCreation, mountSettingsForm, bindSidebarCollapse, bindSidebarBackdrop };
 }
