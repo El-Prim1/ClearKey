@@ -25,6 +25,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
 import { createToast } from "./ui/toast.js";
 import { createSetupTestStatus } from "./ui/setup-test-status.js";
 import { copyWithFallback } from "./ui/clipboard.js";
+import { syncSetupFields } from "./ui/setup-fields.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
 (() => {
@@ -168,12 +169,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     setupBackButton.hidden = step === 1;
     setupNextButton.hidden = step === 3;
     setupFinishButton.hidden = step !== 3;
-  }
-
-  function syncSetupFields() {
-    setupBaseUrlInput.value = baseUrlInput.value;
-    setupModelNameInput.value = modelNameInput.value;
-    setupApiKeyInput.value = apiKeyInput.value;
   }
 
   function persistSetupDismissal() {
@@ -1356,7 +1351,14 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
 
   loadSettings();
   loadDocuments();
-  syncSetupFields();
+  syncSetupFields(
+    setupBaseUrlInput,
+    baseUrlInput,
+    setupModelNameInput,
+    modelNameInput,
+    setupApiKeyInput,
+    apiKeyInput
+  );
   const providerPreset = Array.from(document.querySelectorAll("[data-provider-url]"))
     .find((button) => button.dataset.providerUrl && button.dataset.providerUrl === baseUrlInput.value);
   const customPreset = document.querySelector('[data-provider-url=""]');
