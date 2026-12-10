@@ -18,6 +18,15 @@ export function createDocumentsIndexStorage({
     return activeDocumentId;
   }
 
+  function activateDocument(documentId) {
+    const record = getDocumentRecord(documentId);
+    if (!record || record.type !== "file") {
+      return null;
+    }
+    setActiveDocumentId(record.id);
+    return record;
+  }
+
   function clearInvalidActiveDocumentId() {
     const activeDocumentId = getActiveDocumentId();
     if (activeDocumentId && !getDocumentRecord(activeDocumentId)) {
@@ -162,6 +171,7 @@ export function createDocumentsIndexStorage({
 
   return {
     getDocumentRecord,
+    activateDocument,
     createActiveDocumentId,
     clearInvalidActiveDocumentId,
     saveDocumentIndex,
