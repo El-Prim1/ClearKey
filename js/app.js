@@ -1068,8 +1068,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       if (record && record.type === "file") openDocument(row.dataset.documentId);
       if (record && record.type === "folder") {
         selectedFolderId = record.id;
-        record.expanded = record.expanded === false;
-        documentsIndexStorage.saveDocumentIndex();
+        documentsIndexStorage.toggleFolderExpanded(record.id);
         documentsViewController.renderDocuments();
       }
     }
