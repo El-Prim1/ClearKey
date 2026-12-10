@@ -1,5 +1,6 @@
 import {
   storageKey,
+  settingsStorageKey,
   setupDismissedStorageKey,
   documentsStorageKey,
   activeDocumentStorageKey,
