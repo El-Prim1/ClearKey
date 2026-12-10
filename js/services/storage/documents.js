@@ -108,5 +108,22 @@ export function createDocumentsIndexStorage({
     saveDocumentIndex();
   }
 
-  return { saveDocumentIndex, loadDocuments, updateActiveDocumentRecord, createFolderRecord };
+  function renameDocumentRecord(documentId, name) {
+    const record = getDocuments().find((item) => item.id === documentId);
+    if (!record) {
+      return false;
+    }
+    record.name = name;
+    record.title = record.type === "file" ? name : record.title;
+    saveDocumentIndex();
+    return true;
+  }
+
+  return {
+    saveDocumentIndex,
+    loadDocuments,
+    updateActiveDocumentRecord,
+    createFolderRecord,
+    renameDocumentRecord
+  };
 }
