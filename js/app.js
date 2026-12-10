@@ -24,6 +24,7 @@ import { positionSuggestionPopup, createPopupAction } from "./features/suggestio
 import { setStatus as updateStatus } from "./ui/status.js";
 import { createToast } from "./ui/toast.js";
 import { createSetupTestStatus } from "./ui/setup-test-status.js";
+import { copyWithFallback } from "./ui/clipboard.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
 (() => {
@@ -1442,25 +1443,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     editor.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
-  function copyWithFallback(text) {
-    const temporaryInput = document.createElement("textarea");
-    temporaryInput.value = text;
-    temporaryInput.setAttribute("readonly", "");
-    temporaryInput.style.position = "fixed";
-    temporaryInput.style.top = "-1000px";
-    temporaryInput.style.opacity = "0";
-    document.body.append(temporaryInput);
-    temporaryInput.select();
-    temporaryInput.setSelectionRange(0, temporaryInput.value.length);
-
-    try {
-      return document.execCommand("copy");
-    } finally {
-      temporaryInput.remove();
-      editor.focus();
-    }
-  }
-
   async function copyDocument() {
     const text = getEditorText(editor);
     if (!text.trim()) {
@@ -1478,7 +1460,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
       showToast("Copied to clipboard.", "success");
     } catch (clipboardError) {
       try {
-        if (copyWithFallback(text)) {
+        if (copyWithFallback(text, editor)) {
           updateStatus(statusElements, "Copied to clipboard");
           showToast("Copied to clipboard.", "success");
           return;
