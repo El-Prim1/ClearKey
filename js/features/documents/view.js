@@ -128,6 +128,11 @@ export function createDocumentsView({
     });
   }
 
+  function bindNavigation() {
+    documentsNav.addEventListener("click", () => setView("documents"));
+    settingsNav.addEventListener("click", () => setView("settings"));
+  }
+
   function bindSearch() {
     if (!fileSearchInput) {
       return;
@@ -156,5 +161,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation };
 }
