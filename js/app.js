@@ -205,7 +205,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
 
   function openDocument(documentId) {
-    const record = documents.find((item) => item.id === documentId);
+    const record = documentsIndexStorage.getDocumentRecord(documentId);
     if (!record) {
       showToast("That document could not be found.", "error");
       documentsViewController.renderDocuments();
@@ -243,7 +243,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   }
 
   function deleteDocument(documentId) {
-    const record = documents.find((item) => item.id === documentId);
+    const record = documentsIndexStorage.getDocumentRecord(documentId);
     if (!record || !window.confirm(`Delete "${record.title || "Untitled document"}"? This cannot be undone.`)) {
       return;
     }
@@ -1055,7 +1055,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     const renameButton = target && target.closest("[data-rename-item]");
     if (renameButton && row) {
       event.stopPropagation();
-      const record = documents.find((item) => item.id === row.dataset.documentId);
+      const record = documentsIndexStorage.getDocumentRecord(row.dataset.documentId);
       const nextName = window.prompt("Rename", record && (record.name || record.title));
       if (record && nextName && nextName.trim()) {
         documentsIndexStorage.renameDocumentRecord(row.dataset.documentId, nextName.trim());
@@ -1064,7 +1064,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       return;
     }
     if (row) {
-      const record = documents.find((item) => item.id === row.dataset.documentId);
+      const record = documentsIndexStorage.getDocumentRecord(row.dataset.documentId);
       if (record && record.type === "file") openDocument(row.dataset.documentId);
       if (record && record.type === "folder") {
         selectedFolderId = record.id;
@@ -1415,7 +1415,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
   try {
     const savedDocument = localStorage.getItem(storageKey);
-    const activeRecord = documents.find((item) => item.id === activeDocumentId);
+    const activeRecord = documentsIndexStorage.getDocumentRecord(activeDocumentId);
     if (savedDocument !== null) {
       editor.textContent = savedDocument;
       if (activeRecord) {
