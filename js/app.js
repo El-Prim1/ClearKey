@@ -11,6 +11,7 @@ import { createTokenUsageRecorder } from "./services/usage/record.js";
 import { getTokenPrice } from "./services/usage/costs.js";
 import { createCostSummaryUpdater } from "./services/usage/cost-summary.js";
 import { fetchAvailableModels } from "./services/ai/models.js";
+import { testApiKeyConnection } from "./services/ai/connection.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { getApiEndpoint } from "./services/ai/endpoints.js";
 import { createSystemPrompt } from "./services/ai/system-prompt.js";
@@ -308,16 +309,9 @@ import { createDocumentsView } from "./features/documents/view.js";
     const timeout = window.setTimeout(() => controller.abort(), 15000);
 
     try {
-      const response = await fetch(endpoint, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${apiKey}` },
-        cache: "no-store",
-        credentials: "omit",
-        redirect: "error",
-        signal: controller.signal
-      });
+      const result = await testApiKeyConnection(endpoint, apiKey, controller.signal);
 
-      if (response.ok) {
+      if (result.ok) {
         if (isSetupTest) {
           setSetupTestStatus("Connected", "success");
         }
@@ -328,8 +322,8 @@ import { createDocumentsView } from "./features/documents/view.js";
         return;
       }
 
-      const providerMessage = getProviderErrorMessage(await response.text());
-      if (response.status === 401) {
+      const { status, statusText, providerMessage } = result;
+      if (status === 401) {
         const message = providerMessage
           ? `Invalid API key (401): ${providerMessage}`
           : "Invalid API key (401).";
@@ -342,7 +336,7 @@ import { createDocumentsView } from "./features/documents/view.js";
         );
         return;
       }
-      if (response.status === 404) {
+      if (status === 404) {
         const message = providerMessage
           ? `Base URL or /models endpoint not found (404): ${providerMessage}`
           : "Base URL or /models endpoint not found (404).";
@@ -357,8 +351,8 @@ import { createDocumentsView } from "./features/documents/view.js";
       }
 
       const errorMessage = providerMessage
-        ? `Provider error (${response.status}): ${providerMessage}`
-        : `Provider returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}.`;
+        ? `Provider error (${status}): ${providerMessage}`
+        : `Provider returned HTTP ${status}${statusText ? ` ${statusText}` : ""}.`;
       if (isSetupTest) {
         setSetupTestStatus(errorMessage, "error");
       }
@@ -752,14 +746,14 @@ import { createDocumentsView } from "./features/documents/view.js";
       const responseText = await response.text();
       if (!response.ok) {
         const providerMessage = getProviderErrorMessage(responseText);
-        if (response.status === 401) {
+        if (status === 401) {
           showToast(
             providerMessage
               ? `Invalid API key (401): ${providerMessage}`
               : "Invalid API key (401).",
             "error"
           );
-        } else if (response.status === 404) {
+        } else if (status === 404) {
           showToast(
             providerMessage
               ? `Base URL or /chat/completions endpoint not found (404): ${providerMessage}`
@@ -769,8 +763,8 @@ import { createDocumentsView } from "./features/documents/view.js";
         } else {
           showToast(
             providerMessage
-              ? `Provider error (${response.status}): ${providerMessage}`
-              : `Provider returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}.`,
+              ? `Provider error (${status}): ${providerMessage}`
+              : `Provider returned HTTP ${status}${statusText ? ` ${statusText}` : ""}.`,
             "error"
           );
         }
