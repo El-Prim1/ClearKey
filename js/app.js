@@ -248,7 +248,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       return;
     }
 
-    documents = documents.filter((item) => item.id !== documentId);
+    documentsIndexStorage.deleteDocumentRecord(documentId);
     if (activeDocumentId === documentId) {
       activeDocumentId = null;
       documentTitleInput.value = "Untitled document";
@@ -262,7 +262,6 @@ import { createDocumentsView } from "./features/documents/view.js";
         showToast("The active document could not be cleared from this browser.", "error");
       }
     }
-    documentsIndexStorage.saveDocumentIndex();
     documentsViewController.renderDocuments();
     showToast("Document deleted.", "success");
   }
