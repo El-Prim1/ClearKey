@@ -1003,7 +1003,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       }
     }
   };
-  sidebar.addEventListener("transitionend", (event) => {
+  documentsViewController.bindSidebarTransitionEnd(sidebar, (event) => {
     if (event.target === sidebar && event.propertyName === "width") {
       finishSidebarTransition();
     }
