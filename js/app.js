@@ -230,7 +230,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     }
 
     saveDocument();
-    activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    documentsIndexStorage.createActiveDocumentId();
     documentTitleInput.value = "Untitled document";
     editor.replaceChildren();
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
@@ -1421,7 +1421,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       if (activeRecord) {
         documentTitleInput.value = activeRecord.name || activeRecord.title || "Untitled document";
       } else if (savedDocument.trim()) {
-        activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        documentsIndexStorage.createActiveDocumentId();
         documentTitleInput.value = "Untitled document";
       }
       updateStatus(statusElements, "Document restored");
