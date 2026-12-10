@@ -204,42 +204,6 @@ import { createDocumentsView } from "./features/documents/view.js";
 
 
 
-  function updateActiveDocumentRecord(text = getEditorText(editor)) {
-    if (!activeDocumentId) {
-      if (!text.trim()) {
-        return;
-      }
-      activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    }
-
-    const title = documentTitleInput.value.trim() || "Untitled document";
-    const now = new Date().toISOString();
-    const existing = documents.find((item) => item.id === activeDocumentId);
-    if (existing) {
-      const changed = existing.name !== title || existing.content !== text;
-      existing.type = "file";
-      existing.name = title;
-      existing.title = title;
-      existing.content = text;
-      if (changed) {
-        existing.updatedAt = now;
-      }
-      existing.wordCount = getWordTotal(text);
-    } else {
-      documents.unshift({
-        id: activeDocumentId,
-        type: "file",
-        name: title,
-        parentId: selectedFolderId,
-        title,
-        content: text,
-        updatedAt: now,
-        wordCount: getWordTotal(text)
-      });
-    }
-    documentsIndexStorage.saveDocumentIndex();
-  }
-
   function openDocument(documentId) {
     const record = documents.find((item) => item.id === documentId);
     if (!record) {
@@ -1212,7 +1176,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     try {
       const text = getEditorText(editor);
       localStorage.setItem(storageKey, text);
-      updateActiveDocumentRecord(text);
+      documentsIndexStorage.updateActiveDocumentRecord(text, documentTitleInput.value.trim() || "Untitled document", selectedFolderId);
       document.title = `${documentTitleInput.value.trim() || "Untitled document"} — ClearKey`;
       storageErrorLogged = false;
       updateStatus(statusElements, "Saved in this browser");
@@ -1480,7 +1444,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     activeDocumentId = null;
   }
   if (activeDocumentId) {
-    updateActiveDocumentRecord(getEditorText(editor));
+    documentsIndexStorage.updateActiveDocumentRecord(getEditorText(editor), documentTitleInput.value.trim() || "Untitled document", selectedFolderId);
   }
   documentsViewController.renderDocuments();
   window.setInterval(saveDocument, 2000);
