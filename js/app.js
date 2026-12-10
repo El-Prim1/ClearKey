@@ -966,18 +966,12 @@ import { createDocumentsView } from "./features/documents/view.js";
   newDocumentButton.addEventListener("click", createNewDocument);
   emptyNewDocumentButton.addEventListener("click", createNewDocument);
   sidebarSettingsContent.append(settingsForm);
-  const setSidebarTab = (tab) => {
-    const settingsActive = tab === "settings";
-    document.querySelector(".sidebar-tabs").dataset.active = tab;
-    documentsTab.classList.toggle("is-active", !settingsActive);
-    settingsTab.classList.toggle("is-active", settingsActive);
-    documentsTab.setAttribute("aria-selected", String(!settingsActive));
-    settingsTab.setAttribute("aria-selected", String(settingsActive));
-    sidebarDocuments.hidden = settingsActive;
-    sidebarSettings.hidden = !settingsActive;
-  };
-  documentsTab.addEventListener("click", () => setSidebarTab("documents"));
-  settingsTab.addEventListener("click", () => setSidebarTab("settings"));
+  documentsViewController.bindSidebarTabs({
+    documentsTab,
+    settingsTab,
+    sidebarDocuments,
+    sidebarSettings
+  });
   const finishSidebarTransition = () => {
     if (!sidebarTransitioning) return;
     window.clearTimeout(sidebarTransitionTimer);
