@@ -25,7 +25,7 @@ import { setStatus as updateStatus } from "./ui/status.js";
 import { createToast } from "./ui/toast.js";
 import { createSetupTestStatus } from "./ui/setup-test-status.js";
 import { copyWithFallback } from "./ui/clipboard.js";
-import { syncSetupFields } from "./ui/setup-fields.js";
+import { createSetupController } from "./ui/setup.js";
 import { reportStorageError } from "./services/storage/errors.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
@@ -132,12 +132,26 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   let pendingAutoCheck = false;
   let lastUsage = null;
   let sessionTokens = 0;
-  let currentSetupStep = 1;
   let documents = [];
   let activeDocumentId = null;
   let selectedFolderId = null;
   let currentView = "editor";
   let fetchedModels = [];
+
+  const setupController = createSetupController({
+    setupModal,
+    setupBackButton,
+    setupNextButton,
+    setupFinishButton,
+    setupBaseUrlInput,
+    setupModelNameInput,
+    setupApiKeyInput,
+    baseUrlInput,
+    modelNameInput,
+    apiKeyInput,
+    setupDismissedStorageKey,
+    showToast
+  });
 
   const updateCostSummary = createCostSummaryUpdater({
     tokenPriceInput,
@@ -156,50 +170,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     updateCostSummary
   });
 
-
-  function showSetupStep(step) {
-    currentSetupStep = step;
-    document.querySelectorAll("[data-setup-step]").forEach((panel) => {
-      panel.hidden = Number(panel.dataset.setupStep) !== step;
-    });
-    document.querySelectorAll("[data-step-indicator]").forEach((indicator) => {
-      const indicatorStep = Number(indicator.dataset.stepIndicator);
-      indicator.classList.toggle("is-active", indicatorStep === step);
-      indicator.classList.toggle("is-complete", indicatorStep < step);
-    });
-    setupBackButton.hidden = step === 1;
-    setupNextButton.hidden = step === 3;
-    setupFinishButton.hidden = step !== 3;
-  }
-
-  function persistSetupDismissal() {
-    try {
-      localStorage.setItem(setupDismissedStorageKey, "true");
-    } catch (error) {
-      console.error("ClearKey could not save the setup dismissal in local storage.", error);
-      showToast("Setup preference could not be saved in this browser.", "error");
-    }
-  }
-
-  function maybeOpenSetupModal() {
-    if (apiKeyInput.value.trim()) {
-      return;
-    }
-
-    let setupDismissed = false;
-    try {
-      setupDismissed = localStorage.getItem(setupDismissedStorageKey) === "true";
-    } catch (error) {
-      console.error("ClearKey could not read the setup preference from local storage.", error);
-      showToast("Setup preference could not be read in this browser.", "error");
-    }
-
-    if (!setupDismissed) {
-      showSetupStep(1);
-      setupModal.showModal();
-      setupBaseUrlInput.focus();
-    }
-  }
 
   function saveSettings() {
     try {
@@ -449,24 +419,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
 
 
 
-  function focusSettingInput(input) {
-    if (!setupModal.open) {
-      input.focus();
-      return;
-    }
-
-    if (input === baseUrlInput) {
-      showSetupStep(1);
-      setupBaseUrlInput.focus();
-    } else if (input === modelNameInput) {
-      showSetupStep(2);
-      setupModelNameInput.focus();
-    } else {
-      showSetupStep(3);
-      setupApiKeyInput.focus();
-    }
-  }
-
   async function testApiKey(triggerButton = testKeyButton) {
     const isSetupTest = triggerButton === setupTestButton;
     const buttonLabel = triggerButton.querySelector("span");
@@ -476,7 +428,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
         setSetupTestStatus("Paste your API key first.", "error");
       }
       showToast("Enter an API key before testing the connection.", "error");
-      focusSettingInput(apiKeyInput);
+      setupController.focusSettingInput(apiKeyInput);
       return;
     }
 
@@ -488,7 +440,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
         setSetupTestStatus(error.message, "error");
       }
       showToast(error.message, "error");
-      focusSettingInput(baseUrlInput);
+      setupController.focusSettingInput(baseUrlInput);
       return;
     }
 
@@ -1286,7 +1238,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
 
   setupCloseButton.addEventListener("click", () => setupModal.close());
   setupSkipButton.addEventListener("click", () => setupModal.close());
-  setupModal.addEventListener("close", persistSetupDismissal);
+  setupModal.addEventListener("close", setupController.persistSetupDismissal);
   setupModal.addEventListener("click", (event) => {
     if (event.target === setupModal) {
       setupModal.close();
@@ -1294,7 +1246,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   });
 
   setupNextButton.addEventListener("click", () => {
-    if (currentSetupStep === 1) {
+    if (setupController.getCurrentStep() === 1) {
       if (!setupBaseUrlInput.value.trim()) {
         setSetupTestStatus("Paste a Base URL to continue.", "error");
         showToast("Paste a Base URL to continue.", "error");
@@ -1302,7 +1254,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
         return;
       }
       setSetupTestStatus("", "");
-      showSetupStep(2);
+      setupController.showSetupStep(2);
       setupModelNameInput.focus();
       return;
     }
@@ -1314,13 +1266,13 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
       return;
     }
     setSetupTestStatus("", "");
-    showSetupStep(3);
+    setupController.showSetupStep(3);
     setupApiKeyInput.focus();
   });
 
   setupBackButton.addEventListener("click", () => {
-    showSetupStep(currentSetupStep - 1);
-    (currentSetupStep === 1 ? setupBaseUrlInput : setupModelNameInput).focus();
+    setupController.showSetupStep(currentSetupStep - 1);
+    (setupController.getCurrentStep() === 1 ? setupBaseUrlInput : setupModelNameInput).focus();
   });
 
   setupFinishButton.addEventListener("click", () => setupModal.close());
@@ -1352,14 +1304,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
 
   loadSettings();
   loadDocuments();
-  syncSetupFields(
-    setupBaseUrlInput,
-    baseUrlInput,
-    setupModelNameInput,
-    modelNameInput,
-    setupApiKeyInput,
-    apiKeyInput
-  );
+  setupController.syncSetupFields();
   const providerPreset = Array.from(document.querySelectorAll("[data-provider-url]"))
     .find((button) => button.dataset.providerUrl && button.dataset.providerUrl === baseUrlInput.value);
   const customPreset = document.querySelector('[data-provider-url=""]');
@@ -1367,7 +1312,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     button.classList.toggle("is-selected", button === (providerPreset || customPreset));
   });
   updateCostSummary();
-  maybeOpenSetupModal();
+  setupController.maybeOpenSetupModal();
 
 
 
