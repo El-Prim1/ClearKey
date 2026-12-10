@@ -1036,11 +1036,8 @@ import { createDocumentsView } from "./features/documents/view.js";
   documentsViewController.bindTreeEvents({
     onCreateFileInFolder: createNewDocument,
     onDeleteItem: deleteDocument,
-    onRenameItem: (documentId) => {
-      const record = documentsIndexStorage.getDocumentRecord(documentId);
-      const nextName = window.prompt("Rename", record && (record.name || record.title));
-      if (record && nextName && nextName.trim()) {
-        documentsIndexStorage.renameDocumentRecord(documentId, nextName.trim());
+    onRenameItem: (documentId, nextName) => {
+      if (documentsIndexStorage.renameDocumentRecord(documentId, nextName)) {
         documentsViewController.renderDocuments();
       }
     },
