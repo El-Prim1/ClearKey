@@ -76,9 +76,13 @@ export function createDocumentsView({
       }
 
       const deleteButton = target && target.closest("[data-delete-item]");
-      if (deleteButton) {
+      if (deleteButton && row) {
         event.stopPropagation();
-        onDeleteItem(row.dataset.documentId);
+        const record = getDocuments().find((item) => item.id === row.dataset.documentId);
+        if (!record || !window.confirm(`Delete "${record.title || "Untitled document"}"? This cannot be undone.`)) {
+          return;
+        }
+        onDeleteItem(record.id);
         return;
       }
 
