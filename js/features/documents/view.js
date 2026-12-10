@@ -127,5 +127,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView, selectFolder, getSelectedFolderId };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents };
 }
