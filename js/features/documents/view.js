@@ -10,6 +10,16 @@ export function createDocumentsView({
   getDocuments,
   getActiveDocumentId
 }) {
+  let selectedFolderId = null;
+
+  function selectFolder(folderId) {
+    selectedFolderId = folderId;
+  }
+
+  function getSelectedFolderId() {
+    return selectedFolderId;
+  }
+
   function renderDocuments() {
     const documents = getDocuments();
     const activeDocumentId = getActiveDocumentId();
@@ -58,5 +68,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId };
 }
