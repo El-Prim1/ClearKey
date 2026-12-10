@@ -29,7 +29,8 @@ export function createDocumentsIndexStorage({
 
   function clearInvalidActiveDocumentId() {
     const activeDocumentId = getActiveDocumentId();
-    if (activeDocumentId && !getDocumentRecord(activeDocumentId)) {
+    const activeRecord = activeDocumentId ? getDocumentRecord(activeDocumentId) : null;
+    if (activeDocumentId && (!activeRecord || activeRecord.type !== "file")) {
       setActiveDocumentId(null);
       return true;
     }
