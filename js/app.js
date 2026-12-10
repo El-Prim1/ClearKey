@@ -26,6 +26,7 @@ import { createToast } from "./ui/toast.js";
 import { createSetupTestStatus } from "./ui/setup-test-status.js";
 import { copyWithFallback } from "./ui/clipboard.js";
 import { syncSetupFields } from "./ui/setup-fields.js";
+import { reportStorageError } from "./services/storage/errors.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
 (() => {
@@ -1372,14 +1373,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
 
 
 
-  function reportStorageError(action, error) {
-    updateStatus(statusElements, "Local save unavailable");
-    if (!storageErrorLogged) {
-      console.error(`ClearKey could not ${action} the document in local storage.`, error);
-      storageErrorLogged = true;
-    }
-  }
-
   function saveDocument() {
     try {
       const text = getEditorText(editor);
@@ -1390,7 +1383,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
       updateStatus(statusElements, "Saved in this browser");
       return true;
     } catch (error) {
-      reportStorageError("save", error);
+      storageErrorLogged = reportStorageError("save", error, statusElements, storageErrorLogged);
       return false;
     }
   }
@@ -1644,7 +1637,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
       updateStatus(statusElements, "Document restored");
     }
   } catch (error) {
-    reportStorageError("restore", error);
+    storageErrorLogged = reportStorageError("restore", error, statusElements, storageErrorLogged);
   }
 
   updateEditorCounts(editor, countElements, getEditorText);
