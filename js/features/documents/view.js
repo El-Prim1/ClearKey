@@ -57,6 +57,65 @@ export function createDocumentsView({
     appendTree(null);
   }
 
+  function bindTreeEvents({
+    onCreateFileInFolder,
+    onDeleteItem,
+    onRenameItem,
+    onOpenFile,
+    onToggleFolder
+  }) {
+    documentsGrid.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const row = target && target.closest("[data-document-id]");
+      const newFileButton = target && target.closest("[data-new-file-in]");
+      if (newFileButton && row) {
+        event.stopPropagation();
+        selectFolder(row.dataset.documentId);
+        onCreateFileInFolder(row.dataset.documentId);
+        return;
+      }
+
+      const deleteButton = target && target.closest("[data-delete-item]");
+      if (deleteButton) {
+        event.stopPropagation();
+        onDeleteItem(row.dataset.documentId);
+        return;
+      }
+
+      const renameButton = target && target.closest("[data-rename-item]");
+      if (renameButton && row) {
+        event.stopPropagation();
+        onRenameItem(row.dataset.documentId);
+        return;
+      }
+
+      if (!row) {
+        return;
+      }
+
+      const record = getDocuments().find((item) => item.id === row.dataset.documentId);
+      if (record && record.type === "file") {
+        onOpenFile(record.id);
+      } else if (record && record.type === "folder") {
+        selectFolder(record.id);
+        onToggleFolder(record.id);
+        renderDocuments();
+      }
+    });
+
+    documentsGrid.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") {
+        return;
+      }
+      const target = event.target instanceof Element ? event.target : null;
+      const card = target && target.closest("[data-document-id]");
+      if (card && target === card) {
+        event.preventDefault();
+        onOpenFile(card.dataset.documentId);
+      }
+    });
+  }
+
   function setView(view) {
     editorView.hidden = view !== "editor";
     documentsView.hidden = view !== "documents";
