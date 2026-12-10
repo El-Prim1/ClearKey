@@ -133,6 +133,27 @@ export function createDocumentsView({
     settingsNav.addEventListener("click", () => setView("settings"));
   }
 
+  function bindSidebarTabs({
+    documentsTab,
+    settingsTab,
+    sidebarDocuments,
+    sidebarSettings
+  }) {
+    const setSidebarTab = (tab) => {
+      const settingsActive = tab === "settings";
+      document.querySelector(".sidebar-tabs").dataset.active = tab;
+      documentsTab.classList.toggle("is-active", !settingsActive);
+      settingsTab.classList.toggle("is-active", settingsActive);
+      documentsTab.setAttribute("aria-selected", String(!settingsActive));
+      settingsTab.setAttribute("aria-selected", String(settingsActive));
+      sidebarDocuments.hidden = settingsActive;
+      sidebarSettings.hidden = !settingsActive;
+    };
+
+    documentsTab.addEventListener("click", () => setSidebarTab("documents"));
+    settingsTab.addEventListener("click", () => setSidebarTab("settings"));
+  }
+
   function bindSearch() {
     if (!fileSearchInput) {
       return;
@@ -161,5 +182,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation, bindSidebarTabs };
 }
