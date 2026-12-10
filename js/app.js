@@ -243,7 +243,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
   function deleteDocument(documentId) {
     const record = documentsIndexStorage.getDocumentRecord(documentId);
-    if (!record || !window.confirm(`Delete "${record.title || "Untitled document"}"? This cannot be undone.`)) {
+    if (!record) {
       return;
     }
 
