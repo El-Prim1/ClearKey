@@ -965,7 +965,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   documentsViewController.bindNavigation();
   newDocumentButton.addEventListener("click", createNewDocument);
   emptyNewDocumentButton.addEventListener("click", createNewDocument);
-  sidebarSettingsContent.append(settingsForm);
+  documentsViewController.mountSettingsForm(sidebarSettingsContent, settingsForm);
   documentsViewController.bindSidebarTabs({
     documentsTab,
     settingsTab,
