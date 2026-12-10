@@ -1035,53 +1035,19 @@ import { createDocumentsView } from "./features/documents/view.js";
     documentsIndexStorage.createFolderRecord(name.trim(), documentsViewController.getSelectedFolderId());
     documentsViewController.renderDocuments();
   });
-  documentsGrid.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    const row = target && target.closest("[data-document-id]");
-    const newFileButton = target && target.closest("[data-new-file-in]");
-    if (newFileButton && row) {
-      event.stopPropagation();
-      documentsViewController.selectFolder(row.dataset.documentId);
-      createNewDocument();
-      return;
-    }
-    const deleteButton = target && target.closest("[data-delete-item]");
-    if (deleteButton) {
-      event.stopPropagation();
-      deleteDocument(row.dataset.documentId);
-      return;
-    }
-    const renameButton = target && target.closest("[data-rename-item]");
-    if (renameButton && row) {
-      event.stopPropagation();
-      const record = documentsIndexStorage.getDocumentRecord(row.dataset.documentId);
+  documentsViewController.bindTreeEvents({
+    onCreateFileInFolder: createNewDocument,
+    onDeleteItem: deleteDocument,
+    onRenameItem: (documentId) => {
+      const record = documentsIndexStorage.getDocumentRecord(documentId);
       const nextName = window.prompt("Rename", record && (record.name || record.title));
       if (record && nextName && nextName.trim()) {
-        documentsIndexStorage.renameDocumentRecord(row.dataset.documentId, nextName.trim());
+        documentsIndexStorage.renameDocumentRecord(documentId, nextName.trim());
         documentsViewController.renderDocuments();
       }
-      return;
-    }
-    if (row) {
-      const record = documentsIndexStorage.getDocumentRecord(row.dataset.documentId);
-      if (record && record.type === "file") openDocument(row.dataset.documentId);
-      if (record && record.type === "folder") {
-        documentsViewController.selectFolder(record.id);
-        documentsIndexStorage.toggleFolderExpanded(record.id);
-        documentsViewController.renderDocuments();
-      }
-    }
-  });
-  documentsGrid.addEventListener("keydown", (event) => {
-    if (event.key !== "Enter" && event.key !== " ") {
-      return;
-    }
-    const target = event.target instanceof Element ? event.target : null;
-    const card = target && target.closest("[data-document-id]");
-    if (card && target === card) {
-      event.preventDefault();
-      openDocument(card.dataset.documentId);
-    }
+    },
+    onOpenFile: openDocument,
+    onToggleFolder: (folderId) => documentsIndexStorage.toggleFolderExpanded(folderId)
   });
 
   setupCloseButton.addEventListener("click", () => setupModal.close());
