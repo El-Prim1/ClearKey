@@ -248,9 +248,9 @@ import { createDocumentsView } from "./features/documents/view.js";
       return;
     }
 
+    const wasActiveDocument = activeDocumentId === documentId;
     documentsIndexStorage.deleteDocumentRecord(documentId);
-    if (activeDocumentId === documentId) {
-      activeDocumentId = null;
+    if (wasActiveDocument) {
       documentTitleInput.value = "Untitled document";
       editor.replaceChildren();
       activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
