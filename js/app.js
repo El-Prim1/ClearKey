@@ -1,6 +1,5 @@
 import {
   storageKey,
-  settingsStorageKey,
   setupDismissedStorageKey,
   documentsStorageKey,
   activeDocumentStorageKey,
@@ -27,6 +26,7 @@ import { createSetupTestStatus } from "./ui/setup-test-status.js";
 import { copyWithFallback } from "./ui/clipboard.js";
 import { createSetupController } from "./ui/setup.js";
 import { reportStorageError } from "./services/storage/errors.js";
+import { createSettingsStorage } from "./services/storage/settings.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 
 (() => {
@@ -123,7 +123,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   let sidebarTransitioning = false;
   let sidebarTransitionTimer = 0;
   let storageErrorLogged = false;
-  let settingsSaveErrorLogged = false;
   let activeSuggestions = [];
   let popupAnchor = null;
   let popupCloseTimer = 0;
@@ -153,6 +152,14 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     showToast
   });
 
+  const { saveSettings, loadSettings } = createSettingsStorage({
+    storageKey: settingsStorageKey,
+    baseUrlInput,
+    modelNameInput,
+    apiKeyInput,
+    showToast
+  });
+
   const updateCostSummary = createCostSummaryUpdater({
     tokenPriceInput,
     priceHint,
@@ -170,52 +177,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     updateCostSummary
   });
 
-
-  function saveSettings() {
-    try {
-      localStorage.setItem(settingsStorageKey, JSON.stringify({
-        baseUrl: baseUrlInput.value,
-        modelName: modelNameInput.value,
-        apiKey: apiKeyInput.value
-      }));
-      settingsSaveErrorLogged = false;
-      return true;
-    } catch (error) {
-      if (!settingsSaveErrorLogged) {
-        console.error("ClearKey could not save settings in local storage.", error);
-        showToast("Settings could not be saved in this browser.", "error");
-        settingsSaveErrorLogged = true;
-      }
-      return false;
-    }
-  }
-
-  function loadSettings() {
-    try {
-      const savedSettings = localStorage.getItem(settingsStorageKey);
-      if (savedSettings === null) {
-        return;
-      }
-
-      const settings = JSON.parse(savedSettings);
-      if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
-        throw new Error("Saved settings have an invalid format.");
-      }
-
-      if (typeof settings.baseUrl === "string") {
-        baseUrlInput.value = settings.baseUrl;
-      }
-      if (typeof settings.modelName === "string") {
-        modelNameInput.value = settings.modelName;
-      }
-      if (typeof settings.apiKey === "string") {
-        apiKeyInput.value = settings.apiKey;
-      }
-    } catch (error) {
-      console.error("ClearKey could not load settings from local storage.", error);
-      showToast("Saved settings could not be loaded. Check this browser's local storage.", "error");
-    }
-  }
 
 
 
