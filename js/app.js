@@ -1012,7 +1012,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     if (sidebarTransitioning) return;
     setSidebarCollapsed(!sidebar.classList.contains("is-collapsed"));
   });
-  sidebarBackdrop?.addEventListener("click", () => {
+  documentsViewController.bindSidebarBackdrop(sidebarBackdrop, () => {
     if (!sidebarTransitioning) setSidebarCollapsed(true);
   });
   try {
