@@ -746,14 +746,14 @@ import { createDocumentsView } from "./features/documents/view.js";
       const responseText = await response.text();
       if (!response.ok) {
         const providerMessage = getProviderErrorMessage(responseText);
-        if (status === 401) {
+        if (response.status === 401) {
           showToast(
             providerMessage
               ? `Invalid API key (401): ${providerMessage}`
               : "Invalid API key (401).",
             "error"
           );
-        } else if (status === 404) {
+        } else if (response.status === 404) {
           showToast(
             providerMessage
               ? `Base URL or /chat/completions endpoint not found (404): ${providerMessage}`
@@ -763,8 +763,8 @@ import { createDocumentsView } from "./features/documents/view.js";
         } else {
           showToast(
             providerMessage
-              ? `Provider error (${status}): ${providerMessage}`
-              : `Provider returned HTTP ${status}${statusText ? ` ${statusText}` : ""}.`,
+              ? `Provider error (${response.status}): ${providerMessage}`
+              : `Provider returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}.`,
             "error"
           );
         }
