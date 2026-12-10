@@ -85,7 +85,15 @@ export function createDocumentsView({
       const renameButton = target && target.closest("[data-rename-item]");
       if (renameButton && row) {
         event.stopPropagation();
-        onRenameItem(row.dataset.documentId);
+        const record = getDocuments().find((item) => item.id === row.dataset.documentId);
+        if (!record) {
+          return;
+        }
+        const nextName = window.prompt("Rename", record.name || record.title);
+        if (!nextName || !nextName.trim()) {
+          return;
+        }
+        onRenameItem(record.id, nextName.trim());
         return;
       }
 
