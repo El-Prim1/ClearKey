@@ -8,6 +8,10 @@ export function createDocumentsIndexStorage({
   getWordTotal,
   showToast
 }) {
+  function getDocumentRecord(documentId) {
+    return getDocuments().find((item) => item.id === documentId) || null;
+  }
+
   function saveDocumentIndex() {
     try {
       const documents = getDocuments();
@@ -140,6 +144,7 @@ export function createDocumentsIndexStorage({
   }
 
   return {
+    getDocumentRecord,
     saveDocumentIndex,
     loadDocuments,
     updateActiveDocumentRecord,
