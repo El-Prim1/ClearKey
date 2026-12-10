@@ -12,6 +12,7 @@ import { getTokenPrice } from "./services/usage/costs.js";
 import { createCostSummaryUpdater } from "./services/usage/cost-summary.js";
 import { fetchAvailableModels } from "./services/ai/models.js";
 import { testApiKeyConnection } from "./services/ai/connection.js";
+import { requestChatCompletion } from "./services/ai/chat-completions.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { getApiEndpoint } from "./services/ai/endpoints.js";
 import { createSystemPrompt } from "./services/ai/system-prompt.js";
@@ -718,13 +719,10 @@ import { createDocumentsView } from "./features/documents/view.js";
     const timeout = window.setTimeout(() => controller.abort(), 45000);
 
     try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
+      const response = await requestChatCompletion(
+        endpoint,
+        apiKey,
+        {
           model,
           messages: [
             { role: "system", content: createSystemPrompt(
@@ -736,12 +734,9 @@ import { createDocumentsView } from "./features/documents/view.js";
           ],
           temperature: 0.2,
           response_format: { type: "json_object" }
-        }),
-        cache: "no-store",
-        credentials: "omit",
-        redirect: "error",
-        signal: controller.signal
-      });
+        },
+        controller.signal
+      );
 
       const responseText = await response.text();
       if (!response.ok) {
