@@ -1059,9 +1059,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       const record = documents.find((item) => item.id === row.dataset.documentId);
       const nextName = window.prompt("Rename", record && (record.name || record.title));
       if (record && nextName && nextName.trim()) {
-        record.name = nextName.trim();
-        record.title = record.type === "file" ? nextName.trim() : record.title;
-        documentsIndexStorage.saveDocumentIndex();
+        documentsIndexStorage.renameDocumentRecord(row.dataset.documentId, nextName.trim());
         documentsViewController.renderDocuments();
       }
       return;
