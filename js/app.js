@@ -1029,10 +1029,8 @@ import { createDocumentsView } from "./features/documents/view.js";
   }
   fileSearchInput.addEventListener("input", renderDocuments);
   sidebarNewFileButton.addEventListener("click", createNewDocument);
-  sidebarNewFolderButton.addEventListener("click", () => {
-    const name = window.prompt("Folder name", "New folder");
-    if (!name || !name.trim()) return;
-    documentsIndexStorage.createFolderRecord(name.trim(), documentsViewController.getSelectedFolderId());
+  documentsViewController.bindFolderCreation(sidebarNewFolderButton, (name, parentId) => {
+    documentsIndexStorage.createFolderRecord(name, parentId);
     documentsViewController.renderDocuments();
   });
   documentsViewController.bindTreeEvents({
