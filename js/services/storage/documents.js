@@ -119,11 +119,22 @@ export function createDocumentsIndexStorage({
     return true;
   }
 
+  function deleteDocumentRecord(documentId) {
+    const documents = getDocuments();
+    if (!documents.some((item) => item.id === documentId)) {
+      return false;
+    }
+    setDocuments(documents.filter((item) => item.id !== documentId));
+    saveDocumentIndex();
+    return true;
+  }
+
   return {
     saveDocumentIndex,
     loadDocuments,
     updateActiveDocumentRecord,
     createFolderRecord,
-    renameDocumentRecord
+    renameDocumentRecord,
+    deleteDocumentRecord
   };
 }
