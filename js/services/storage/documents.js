@@ -1,0 +1,62 @@
+export function createDocumentsIndexStorage({
+  documentsStorageKey,
+  activeDocumentStorageKey,
+  getDocuments,
+  setDocuments,
+  getActiveDocumentId,
+  setActiveDocumentId,
+  getWordTotal,
+  showToast
+}) {
+  function saveDocumentIndex() {
+    try {
+      const documents = getDocuments();
+      const activeDocumentId = getActiveDocumentId();
+      localStorage.setItem(documentsStorageKey, JSON.stringify(documents));
+      if (activeDocumentId) {
+        localStorage.setItem(activeDocumentStorageKey, activeDocumentId);
+      } else {
+        localStorage.removeItem(activeDocumentStorageKey);
+      }
+      return true;
+    } catch (error) {
+      console.error("ClearKey could not save the documents list.", error);
+      showToast("Documents could not be saved in this browser.", "error");
+      return false;
+    }
+  }
+
+  function loadDocuments() {
+    try {
+      const savedDocuments = localStorage.getItem(documentsStorageKey);
+      if (savedDocuments !== null) {
+        const parsedDocuments = JSON.parse(savedDocuments);
+        if (!Array.isArray(parsedDocuments)) {
+          throw new Error("Saved documents have an invalid format.");
+        }
+        setDocuments(parsedDocuments.filter((item) => (
+          item
+          && typeof item.id === "string"
+          && typeof item.updatedAt === "string"
+          && (typeof item.name === "string" || typeof item.title === "string")
+        )).map((item) => ({
+          id: item.id,
+          type: item.type === "folder" ? "folder" : "file",
+          name: item.name || item.title || "Untitled document",
+          parentId: typeof item.parentId === "string" ? item.parentId : null,
+          content: typeof item.content === "string" ? item.content : "",
+          updatedAt: item.updatedAt,
+          wordCount: Number.isFinite(item.wordCount) ? item.wordCount : getWordTotal(item.content || "")
+        })));
+      }
+      setActiveDocumentId(localStorage.getItem(activeDocumentStorageKey));
+    } catch (error) {
+      console.error("ClearKey could not load documents from local storage.", error);
+      showToast("Saved documents could not be loaded from this browser.", "error");
+      setDocuments([]);
+      setActiveDocumentId(null);
+    }
+  }
+
+  return { saveDocumentIndex, loadDocuments };
+}
