@@ -2,8 +2,6 @@ import {
   storageKey,
   settingsStorageKey,
   setupDismissedStorageKey,
-  documentsStorageKey,
-  activeDocumentStorageKey,
   sidebarStorageKey
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
@@ -28,6 +26,7 @@ import { copyWithFallback } from "./ui/clipboard.js";
 import { createSetupController } from "./ui/setup.js";
 import { reportStorageError } from "./services/storage/errors.js";
 import { createSettingsStorage } from "./services/storage/settings.js";
+import { createDocumentsIndexStorage } from "./services/storage/documents.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
 import { createDocumentsView } from "./features/documents/view.js";
 
@@ -174,6 +173,17 @@ import { createDocumentsView } from "./features/documents/view.js";
     showToast
   });
 
+  const documentsIndexStorage = createDocumentsIndexStorage({
+    documentsStorageKey,
+    activeDocumentStorageKey,
+    getDocuments: () => documents,
+    setDocuments: (nextDocuments) => { documents = nextDocuments; },
+    getActiveDocumentId: () => activeDocumentId,
+    setActiveDocumentId: (nextId) => { activeDocumentId = nextId; },
+    getWordTotal,
+    showToast
+  });
+
   const updateCostSummary = createCostSummaryUpdater({
     tokenPriceInput,
     priceHint,
@@ -193,22 +203,6 @@ import { createDocumentsView } from "./features/documents/view.js";
 
 
 
-
-  function saveDocumentIndex() {
-    try {
-      localStorage.setItem(documentsStorageKey, JSON.stringify(documents));
-      if (activeDocumentId) {
-        localStorage.setItem(activeDocumentStorageKey, activeDocumentId);
-      } else {
-        localStorage.removeItem(activeDocumentStorageKey);
-      }
-      return true;
-    } catch (error) {
-      console.error("ClearKey could not save the documents list.", error);
-      showToast("Documents could not be saved in this browser.", "error");
-      return false;
-    }
-  }
 
   function updateActiveDocumentRecord(text = getEditorText(editor)) {
     if (!activeDocumentId) {
@@ -243,7 +237,7 @@ import { createDocumentsView } from "./features/documents/view.js";
         wordCount: getWordTotal(text)
       });
     }
-    saveDocumentIndex();
+    documentsIndexStorage.saveDocumentIndex();
   }
 
   function openDocument(documentId) {
@@ -304,41 +298,9 @@ import { createDocumentsView } from "./features/documents/view.js";
         showToast("The active document could not be cleared from this browser.", "error");
       }
     }
-    saveDocumentIndex();
+    documentsIndexStorage.saveDocumentIndex();
     documentsViewController.renderDocuments();
     showToast("Document deleted.", "success");
-  }
-
-  function loadDocuments() {
-    try {
-      const savedDocuments = localStorage.getItem(documentsStorageKey);
-      if (savedDocuments !== null) {
-        const parsedDocuments = JSON.parse(savedDocuments);
-        if (!Array.isArray(parsedDocuments)) {
-          throw new Error("Saved documents have an invalid format.");
-        }
-        documents = parsedDocuments.filter((item) => (
-          item
-          && typeof item.id === "string"
-          && typeof item.updatedAt === "string"
-          && (typeof item.name === "string" || typeof item.title === "string")
-        )).map((item) => ({
-          id: item.id,
-          type: item.type === "folder" ? "folder" : "file",
-          name: item.name || item.title || "Untitled document",
-          parentId: typeof item.parentId === "string" ? item.parentId : null,
-          content: typeof item.content === "string" ? item.content : "",
-          updatedAt: item.updatedAt,
-          wordCount: Number.isFinite(item.wordCount) ? item.wordCount : getWordTotal(item.content || "")
-        }));
-      }
-      activeDocumentId = localStorage.getItem(activeDocumentStorageKey);
-    } catch (error) {
-      console.error("ClearKey could not load documents from local storage.", error);
-      showToast("Saved documents could not be loaded from this browser.", "error");
-      documents = [];
-      activeDocumentId = null;
-    }
   }
 
   function getModelsEndpoint() {
@@ -1109,7 +1071,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     const name = window.prompt("Folder name", "New folder");
     if (!name || !name.trim()) return;
     documents.unshift({ id: `folder-${Date.now()}`, type: "folder", name: name.trim(), parentId: selectedFolderId, updatedAt: new Date().toISOString(), expanded: true });
-    saveDocumentIndex();
+    documentsIndexStorage.saveDocumentIndex();
     documentsViewController.renderDocuments();
   });
   documentsGrid.addEventListener("click", (event) => {
@@ -1136,7 +1098,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       if (record && nextName && nextName.trim()) {
         record.name = nextName.trim();
         record.title = record.type === "file" ? nextName.trim() : record.title;
-        saveDocumentIndex();
+        documentsIndexStorage.saveDocumentIndex();
         documentsViewController.renderDocuments();
       }
       return;
@@ -1147,7 +1109,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       if (record && record.type === "folder") {
         selectedFolderId = record.id;
         record.expanded = record.expanded === false;
-        saveDocumentIndex();
+        documentsIndexStorage.saveDocumentIndex();
         documentsViewController.renderDocuments();
       }
     }
@@ -1231,7 +1193,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   });
 
   loadSettings();
-  loadDocuments();
+  documentsIndexStorage.loadDocuments();
   setupController.syncSetupFields();
   const providerPreset = Array.from(document.querySelectorAll("[data-provider-url]"))
     .find((button) => button.dataset.providerUrl && button.dataset.providerUrl === baseUrlInput.value);
