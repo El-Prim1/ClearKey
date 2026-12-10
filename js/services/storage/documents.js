@@ -96,5 +96,17 @@ export function createDocumentsIndexStorage({
     saveDocumentIndex();
   }
 
-  return { saveDocumentIndex, loadDocuments, updateActiveDocumentRecord };
+  function createFolderRecord(name, parentId) {
+    getDocuments().unshift({
+      id: `folder-${Date.now()}`,
+      type: "folder",
+      name,
+      parentId,
+      updatedAt: new Date().toISOString(),
+      expanded: true
+    });
+    saveDocumentIndex();
+  }
+
+  return { saveDocumentIndex, loadDocuments, updateActiveDocumentRecord, createFolderRecord };
 }
