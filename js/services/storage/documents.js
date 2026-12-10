@@ -129,6 +129,9 @@ export function createDocumentsIndexStorage({
       return false;
     }
     setDocuments(documents.filter((item) => item.id !== documentId));
+    if (getActiveDocumentId() === documentId) {
+      setActiveDocumentId(null);
+    }
     saveDocumentIndex();
     return true;
   }
