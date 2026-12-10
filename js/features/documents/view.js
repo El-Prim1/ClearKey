@@ -188,6 +188,10 @@ export function createDocumentsView({
     button.addEventListener("click", onCreateDocument);
   }
 
+  function bindDocumentTitleInput(input, onInput) {
+    input.addEventListener("input", onInput);
+  }
+
   function bindFolderCreation(button, onCreateFolder) {
     button.addEventListener("click", () => {
       const name = window.prompt("Folder name", "New folder");
@@ -209,5 +213,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation, bindSidebarTabs, bindNewFileCreation, mountSettingsForm, bindSidebarCollapse, bindSidebarBackdrop, bindSidebarTransitionEnd, bindNewDocumentCreation };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation, bindSidebarTabs, bindNewFileCreation, mountSettingsForm, bindSidebarCollapse, bindSidebarBackdrop, bindSidebarTransitionEnd, bindNewDocumentCreation, bindDocumentTitleInput };
 }
