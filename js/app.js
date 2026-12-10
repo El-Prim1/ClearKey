@@ -1435,9 +1435,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   }
 
   updateEditorCounts(editor, countElements, getEditorText);
-  if (activeDocumentId && !documents.some((item) => item.id === activeDocumentId)) {
-    activeDocumentId = null;
-  }
+  documentsIndexStorage.clearInvalidActiveDocumentId();
   if (activeDocumentId) {
     documentsIndexStorage.updateActiveDocumentRecord(getEditorText(editor), documentTitleInput.value.trim() || "Untitled document", selectedFolderId);
   }
