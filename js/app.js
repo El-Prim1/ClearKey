@@ -1034,8 +1034,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   sidebarNewFolderButton.addEventListener("click", () => {
     const name = window.prompt("Folder name", "New folder");
     if (!name || !name.trim()) return;
-    documents.unshift({ id: `folder-${Date.now()}`, type: "folder", name: name.trim(), parentId: selectedFolderId, updatedAt: new Date().toISOString(), expanded: true });
-    documentsIndexStorage.saveDocumentIndex();
+    documentsIndexStorage.createFolderRecord(name.trim(), selectedFolderId);
     documentsViewController.renderDocuments();
   });
   documentsGrid.addEventListener("click", (event) => {
