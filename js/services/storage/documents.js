@@ -164,9 +164,6 @@ export function createDocumentsIndexStorage({
     if (!record || record.type !== "folder") {
       return false;
     }
-    if (!record) {
-      return false;
-    }
     record.expanded = record.expanded === false;
     saveDocumentIndex();
     return true;
