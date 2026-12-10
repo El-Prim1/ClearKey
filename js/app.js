@@ -957,7 +957,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
   tokenPriceInput.addEventListener("input", updateCostSummary);
   tokenPriceInput.addEventListener("change", updateCostSummary);
-  documentsViewController.bindDocumentTitleInput(documentTitleInput, () => {
+  documentTitleInput.addEventListener("input", () => {
     document.title = `${documentTitleInput.value.trim() || "Untitled document"} — ClearKey`;
     saveDocument();
   });
