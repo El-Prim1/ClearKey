@@ -1271,7 +1271,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   });
 
   setupBackButton.addEventListener("click", () => {
-    setupController.showSetupStep(currentSetupStep - 1);
+    setupController.showSetupStep(setupController.getCurrentStep() - 1);
     (setupController.getCurrentStep() === 1 ? setupBaseUrlInput : setupModelNameInput).focus();
   });
 
