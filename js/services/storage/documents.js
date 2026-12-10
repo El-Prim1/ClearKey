@@ -58,5 +58,43 @@ export function createDocumentsIndexStorage({
     }
   }
 
-  return { saveDocumentIndex, loadDocuments };
+  function updateActiveDocumentRecord(text, title, selectedFolderId) {
+    let activeDocumentId = getActiveDocumentId();
+    if (!activeDocumentId) {
+      if (!text.trim()) {
+        return;
+      }
+      activeDocumentId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      setActiveDocumentId(activeDocumentId);
+    }
+
+    const now = new Date().toISOString();
+    const documents = getDocuments();
+    const existing = documents.find((item) => item.id === activeDocumentId);
+    if (existing) {
+      const changed = existing.name !== title || existing.content !== text;
+      existing.type = "file";
+      existing.name = title;
+      existing.title = title;
+      existing.content = text;
+      if (changed) {
+        existing.updatedAt = now;
+      }
+      existing.wordCount = getWordTotal(text);
+    } else {
+      documents.unshift({
+        id: activeDocumentId,
+        type: "file",
+        name: title,
+        parentId: selectedFolderId,
+        title,
+        content: text,
+        updatedAt: now,
+        wordCount: getWordTotal(text)
+      });
+    }
+    saveDocumentIndex();
+  }
+
+  return { saveDocumentIndex, loadDocuments, updateActiveDocumentRecord };
 }
