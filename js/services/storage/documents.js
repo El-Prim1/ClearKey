@@ -129,12 +129,23 @@ export function createDocumentsIndexStorage({
     return true;
   }
 
+  function toggleFolderExpanded(folderId) {
+    const record = getDocuments().find((item) => item.id === folderId && item.type === "folder");
+    if (!record) {
+      return false;
+    }
+    record.expanded = record.expanded === false;
+    saveDocumentIndex();
+    return true;
+  }
+
   return {
     saveDocumentIndex,
     loadDocuments,
     updateActiveDocumentRecord,
     createFolderRecord,
     renameDocumentRecord,
-    deleteDocumentRecord
+    deleteDocumentRecord,
+    toggleFolderExpanded
   };
 }
