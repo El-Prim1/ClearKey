@@ -134,7 +134,6 @@ import { createDocumentsView } from "./features/documents/view.js";
   let sessionTokens = 0;
   let documents = [];
   let activeDocumentId = null;
-  let selectedFolderId = null;
   let fetchedModels = [];
 
   const setupController = createSetupController({
@@ -1033,7 +1032,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   sidebarNewFolderButton.addEventListener("click", () => {
     const name = window.prompt("Folder name", "New folder");
     if (!name || !name.trim()) return;
-    documentsIndexStorage.createFolderRecord(name.trim(), selectedFolderId);
+    documentsIndexStorage.createFolderRecord(name.trim(), documentsViewController.getSelectedFolderId());
     documentsViewController.renderDocuments();
   });
   documentsGrid.addEventListener("click", (event) => {
@@ -1042,7 +1041,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     const newFileButton = target && target.closest("[data-new-file-in]");
     if (newFileButton && row) {
       event.stopPropagation();
-      selectedFolderId = row.dataset.documentId;
+      documentsViewController.selectFolder(row.dataset.documentId);
       createNewDocument();
       return;
     }
@@ -1067,7 +1066,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       const record = documentsIndexStorage.getDocumentRecord(row.dataset.documentId);
       if (record && record.type === "file") openDocument(row.dataset.documentId);
       if (record && record.type === "folder") {
-        selectedFolderId = record.id;
+        documentsViewController.selectFolder(record.id);
         documentsIndexStorage.toggleFolderExpanded(record.id);
         documentsViewController.renderDocuments();
       }
@@ -1171,7 +1170,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     try {
       const text = getEditorText(editor);
       localStorage.setItem(storageKey, text);
-      documentsIndexStorage.updateActiveDocumentRecord(text, documentTitleInput.value.trim() || "Untitled document", selectedFolderId);
+      documentsIndexStorage.updateActiveDocumentRecord(text, documentTitleInput.value.trim() || "Untitled document", documentsViewController.getSelectedFolderId());
       document.title = `${documentTitleInput.value.trim() || "Untitled document"} — ClearKey`;
       storageErrorLogged = false;
       updateStatus(statusElements, "Saved in this browser");
@@ -1437,7 +1436,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   updateEditorCounts(editor, countElements, getEditorText);
   documentsIndexStorage.clearInvalidActiveDocumentId();
   if (activeDocumentId) {
-    documentsIndexStorage.updateActiveDocumentRecord(getEditorText(editor), documentTitleInput.value.trim() || "Untitled document", selectedFolderId);
+    documentsIndexStorage.updateActiveDocumentRecord(getEditorText(editor), documentTitleInput.value.trim() || "Untitled document", documentsViewController.getSelectedFolderId());
   }
   documentsViewController.renderDocuments();
   window.setInterval(saveDocument, 2000);
