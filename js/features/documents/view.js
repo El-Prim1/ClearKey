@@ -133,6 +133,10 @@ export function createDocumentsView({
     settingsNav.addEventListener("click", () => setView("settings"));
   }
 
+  function mountSettingsForm(container, form) {
+    container.append(form);
+  }
+
   function bindSidebarTabs({
     documentsTab,
     settingsTab,
@@ -186,5 +190,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation, bindSidebarTabs, bindNewFileCreation };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation, bindSearch, bindNavigation, bindSidebarTabs, bindNewFileCreation, mountSettingsForm };
 }
