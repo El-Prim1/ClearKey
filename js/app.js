@@ -29,6 +29,7 @@ import { createSetupController } from "./ui/setup.js";
 import { reportStorageError } from "./services/storage/errors.js";
 import { createSettingsStorage } from "./services/storage/settings.js";
 import { updateCounts as updateEditorCounts } from "./features/editor/counts.js";
+import { createDocumentsView } from "./features/documents/view.js";
 
 (() => {
   const editor = document.querySelector("#writing-input");
@@ -135,7 +136,6 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   let documents = [];
   let activeDocumentId = null;
   let selectedFolderId = null;
-  let currentView = "editor";
   let fetchedModels = [];
 
   const setupController = createSetupController({
@@ -151,6 +151,19 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     apiKeyInput,
     setupDismissedStorageKey,
     showToast
+  });
+
+  const documentsViewController = createDocumentsView({
+    documentsGrid,
+    documentsEmpty,
+    fileSearchInput,
+    editorView,
+    documentsView,
+    settingsView,
+    documentsNav,
+    settingsNav,
+    getDocuments: () => documents,
+    getActiveDocumentId: () => activeDocumentId
   });
 
   const { saveSettings, loadSettings } = createSettingsStorage({
@@ -233,58 +246,11 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     saveDocumentIndex();
   }
 
-  function renderDocuments() {
-    documentsGrid.replaceChildren();
-    documentsEmpty.hidden = documents.length > 0;
-    const query = fileSearchInput ? fileSearchInput.value.trim().toLowerCase() : "";
-    const visibleItems = documents.filter((item) => !query || (item.name || item.title || "").toLowerCase().includes(query));
-    const children = (parentId) => visibleItems
-      .filter((item) => (item.parentId || null) === parentId)
-      .sort((left, right) => (left.type === right.type ? (left.name || left.title).localeCompare(right.name || right.title) : left.type === "folder" ? -1 : 1));
-
-    const appendTree = (parentId, depth = 0) => {
-      children(parentId).forEach((item) => {
-        const row = document.createElement("div");
-        row.className = `tree-row tree-${item.type}`;
-        row.dataset.documentId = item.id;
-        row.style.setProperty("--tree-depth", depth);
-        if (item.id === activeDocumentId) row.classList.add("is-active");
-        const icon = document.createElement("span");
-        icon.className = "tree-icon";
-        icon.textContent = item.type === "folder" ? (item.expanded === false ? "▸" : "▾") : "▤";
-        const name = document.createElement("span");
-        name.className = "tree-name";
-        name.textContent = item.name || item.title || "Untitled document";
-        const actions = document.createElement("span");
-        actions.className = "tree-actions";
-        actions.innerHTML = item.type === "folder"
-          ? '<button type="button" data-new-file-in aria-label="New file in folder">+</button><button type="button" data-rename-item aria-label="Rename">↗</button><button type="button" data-delete-item aria-label="Delete">×</button>'
-          : '<button type="button" data-rename-item aria-label="Rename">↗</button><button type="button" data-delete-item aria-label="Delete">×</button>';
-        row.append(icon, name, actions);
-        documentsGrid.append(row);
-        if (item.type === "folder" && item.expanded !== false) appendTree(item.id, depth + 1);
-      });
-    };
-    appendTree(null);
-  }
-
-  function setView(view) {
-    currentView = view;
-    editorView.hidden = view !== "editor";
-    documentsView.hidden = view !== "documents";
-    settingsView.hidden = view !== "settings";
-    documentsNav.setAttribute("aria-current", String(view === "documents"));
-    settingsNav.setAttribute("aria-current", String(view === "settings"));
-    if (view === "documents") {
-      renderDocuments();
-    }
-  }
-
   function openDocument(documentId) {
     const record = documents.find((item) => item.id === documentId);
     if (!record) {
       showToast("That document could not be found.", "error");
-      renderDocuments();
+      documentsViewController.renderDocuments();
       return;
     }
 
@@ -294,8 +260,8 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
-    renderDocuments();
-    setView("editor");
+    documentsViewController.renderDocuments();
+    documentsViewController.setView("editor");
     updateStatus(statusElements, "Document opened");
     editor.focus();
   }
@@ -312,8 +278,8 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
     updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
-    renderDocuments();
-    setView("editor");
+    documentsViewController.renderDocuments();
+    documentsViewController.setView("editor");
     editor.focus();
     showToast("New document created.", "success");
   }
@@ -339,7 +305,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
       }
     }
     saveDocumentIndex();
-    renderDocuments();
+    documentsViewController.renderDocuments();
     showToast("Document deleted.", "success");
   }
 
@@ -1072,8 +1038,8 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     saveDocument();
   });
 
-  documentsNav.addEventListener("click", () => setView("documents"));
-  settingsNav.addEventListener("click", () => setView("settings"));
+  documentsNav.addEventListener("click", () => documentsViewController.setView("documents"));
+  settingsNav.addEventListener("click", () => documentsViewController.setView("settings"));
   newDocumentButton.addEventListener("click", createNewDocument);
   emptyNewDocumentButton.addEventListener("click", createNewDocument);
   sidebarSettingsContent.append(settingsForm);
@@ -1144,7 +1110,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
     if (!name || !name.trim()) return;
     documents.unshift({ id: `folder-${Date.now()}`, type: "folder", name: name.trim(), parentId: selectedFolderId, updatedAt: new Date().toISOString(), expanded: true });
     saveDocumentIndex();
-    renderDocuments();
+    documentsViewController.renderDocuments();
   });
   documentsGrid.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
@@ -1171,7 +1137,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
         record.name = nextName.trim();
         record.title = record.type === "file" ? nextName.trim() : record.title;
         saveDocumentIndex();
-        renderDocuments();
+        documentsViewController.renderDocuments();
       }
       return;
     }
@@ -1182,7 +1148,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
         selectedFolderId = record.id;
         record.expanded = record.expanded === false;
         saveDocumentIndex();
-        renderDocuments();
+        documentsViewController.renderDocuments();
       }
     }
   });
@@ -1554,7 +1520,7 @@ import { updateCounts as updateEditorCounts } from "./features/editor/counts.js"
   if (activeDocumentId) {
     updateActiveDocumentRecord(getEditorText(editor));
   }
-  renderDocuments();
+  documentsViewController.renderDocuments();
   window.setInterval(saveDocument, 2000);
   window.addEventListener("pagehide", saveDocument);
 })();
