@@ -116,6 +116,16 @@ export function createDocumentsView({
     });
   }
 
+  function bindFolderCreation(button, onCreateFolder) {
+    button.addEventListener("click", () => {
+      const name = window.prompt("Folder name", "New folder");
+      if (!name || !name.trim()) {
+        return;
+      }
+      onCreateFolder(name.trim(), getSelectedFolderId());
+    });
+  }
+
   function setView(view) {
     editorView.hidden = view !== "editor";
     documentsView.hidden = view !== "documents";
@@ -127,5 +137,5 @@ export function createDocumentsView({
     }
   }
 
-  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents };
+  return { renderDocuments, setView, selectFolder, getSelectedFolderId, bindTreeEvents, bindFolderCreation };
 }
