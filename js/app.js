@@ -974,7 +974,8 @@ import { createDocumentsView } from "./features/documents/view.js";
       return true;
     } catch (error) {
       storageErrorLogged = reportStorageError("save", error, statusElements, storageErrorLogged);
-   ", { bubbles: true }));
+      return false;
+    }
   }
 
   async function copyDocument() {
