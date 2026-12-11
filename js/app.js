@@ -2,6 +2,8 @@ import {
   storageKey,
   settingsStorageKey,
   setupDismissedStorageKey,
+  documentsStorageKey,
+  activeDocumentStorageKey,
   sidebarStorageKey
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
