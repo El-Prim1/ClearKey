@@ -17,7 +17,7 @@ import { parseChatCompletionResponse } from "./services/ai/chat-completions-resp
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { getApiEndpoint } from "./services/ai/endpoints.js";
 import { createSystemPrompt } from "./services/ai/system-prompt.js";
-import { suggestionsOverlap } from "./features/suggestions/validation.js";
+import { getRemainingSuggestionsAfterApply } from "./features/suggestions/validation.js";
 import { parseSuggestions } from "./features/suggestions/parser.js";
 import { renderEditorHighlights, clearEditorHighlights } from "./features/suggestions/highlights.js";
 import { renderSuggestions } from "./features/suggestions/render.js";
@@ -516,23 +516,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     const updatedText = text.slice(0, suggestion.start)
       + suggestion.replacement
       + text.slice(suggestion.end);
-    const offsetChange = suggestion.replacement.length - (suggestion.end - suggestion.start);
-    const remaining = [];
-
-    activeSuggestions.forEach((other) => {
-      if (other.key === suggestion.key || suggestionsOverlap(suggestion, other)) {
-        return;
-      }
-      if (other.end <= suggestion.start) {
-        remaining.push(other);
-      } else if (other.start >= suggestion.end) {
-        remaining.push({
-          ...other,
-          start: other.start + offsetChange,
-          end: other.end + offsetChange
-        });
-      }
-    });
+    const remaining = getRemainingSuggestionsAfterApply(activeSuggestions, suggestion);
 
     closeSuggestionPopup();
     activeSuggestions = remaining;
