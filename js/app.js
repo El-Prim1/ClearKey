@@ -25,6 +25,7 @@ import { resetSuggestions as resetSuggestionState } from "./features/suggestions
 import { createSuggestionPopupController } from "./features/suggestions/popup.js";
 import { setStatus as updateStatus } from "./ui/status.js";
 import { createToast } from "./ui/toast.js";
+import { toggleApiKeyVisibility, setProviderPresetSelection } from "./ui/settings.js";
 import { createSetupTestStatus } from "./ui/setup-test-status.js";
 import { copyWithFallback } from "./ui/clipboard.js";
 import { createSetupController } from "./ui/setup.js";
@@ -737,15 +738,11 @@ import { createDocumentsView } from "./features/documents/view.js";
       if (providerUrl) {
         baseUrlInput.value = providerUrl;
         saveSettings();
-        document.querySelectorAll("[data-provider-url]").forEach((preset) => {
-          preset.classList.toggle("is-selected", preset === button);
-        });
+        setProviderPresetSelection(document.querySelectorAll("[data-provider-url]"), button);
         showToast(`${button.textContent} Base URL selected.`, "success");
       } else {
         baseUrlInput.focus();
-        document.querySelectorAll("[data-provider-url]").forEach((preset) => {
-          preset.classList.toggle("is-selected", preset === button);
-        });
+        setProviderPresetSelection(document.querySelectorAll("[data-provider-url]"), button);
       }
     });
   });
@@ -777,12 +774,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   });
 
   toggleApiKeyButton.addEventListener("click", () => {
-    const shouldShowKey = apiKeyInput.type === "password";
-    apiKeyInput.type = shouldShowKey ? "text" : "password";
-    toggleApiKeyButton.setAttribute("aria-label", shouldShowKey ? "Hide API key" : "Show API key");
-    toggleApiKeyButton.setAttribute("aria-pressed", String(shouldShowKey));
-    toggleApiKeyButton.querySelector(".eye-icon").hidden = shouldShowKey;
-    toggleApiKeyButton.querySelector(".eye-off-icon").hidden = !shouldShowKey;
+    toggleApiKeyVisibility(apiKeyInput, toggleApiKeyButton);
   });
 
   checkButton.addEventListener("click", () => checkText());
@@ -953,9 +945,10 @@ import { createDocumentsView } from "./features/documents/view.js";
   const providerPreset = Array.from(document.querySelectorAll("[data-provider-url]"))
     .find((button) => button.dataset.providerUrl && button.dataset.providerUrl === baseUrlInput.value);
   const customPreset = document.querySelector('[data-provider-url=""]');
-  document.querySelectorAll("[data-provider-url]").forEach((button) => {
-    button.classList.toggle("is-selected", button === (providerPreset || customPreset));
-  });
+  setProviderPresetSelection(
+    document.querySelectorAll("[data-provider-url]"),
+    providerPreset || customPreset
+  );
   updateCostSummary();
   setupController.maybeOpenSetupModal();
 
