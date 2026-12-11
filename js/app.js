@@ -22,7 +22,7 @@ import { parseSuggestions } from "./features/suggestions/parser.js";
 import { renderEditorHighlights, clearEditorHighlights } from "./features/suggestions/highlights.js";
 import { renderSuggestions } from "./features/suggestions/render.js";
 import { resetSuggestions as resetSuggestionState } from "./features/suggestions/reset.js";
-import { positionSuggestionPopup, renderSuggestionPopup } from "./features/suggestions/popup.js";
+import { createSuggestionPopupController } from "./features/suggestions/popup.js";
 import { setStatus as updateStatus } from "./ui/status.js";
 import { createToast } from "./ui/toast.js";
 import { createSetupTestStatus } from "./ui/setup-test-status.js";
@@ -129,8 +129,6 @@ import { createDocumentsView } from "./features/documents/view.js";
   let sidebarTransitionTimer = 0;
   let storageErrorLogged = false;
   let activeSuggestions = [];
-  let popupAnchor = null;
-  let popupCloseTimer = 0;
   let autoCheckTimer = 0;
   let checkInProgress = false;
   let pendingAutoCheck = false;
@@ -139,6 +137,8 @@ import { createDocumentsView } from "./features/documents/view.js";
   let documents = [];
   let activeDocumentId = null;
   let fetchedModels = [];
+
+  const suggestionPopupController = createSuggestionPopupController(suggestionPopup);
 
   const setupController = createSetupController({
     setupModal,
@@ -218,7 +218,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
     documentTitleInput.value = record.name || record.title || "Untitled document";
     editor.textContent = record.content || "";
-    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, suggestionPopupController.close);
     updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
     documentsViewController.renderDocuments();
@@ -236,7 +236,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     documentsIndexStorage.createActiveDocumentId();
     documentTitleInput.value = "Untitled document";
     editor.replaceChildren();
-    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, suggestionPopupController.close);
     updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
     documentsViewController.renderDocuments();
@@ -256,7 +256,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     if (wasActiveDocument) {
       documentTitleInput.value = "Untitled document";
       editor.replaceChildren();
-      activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
+      activeSuggestions = resetSuggestionState(editor, suggestionElements, suggestionPopupController.close);
       updateEditorCounts(editor, countElements, getEditorText);
       try {
         localStorage.setItem(storageKey, "");
@@ -451,55 +451,6 @@ import { createDocumentsView } from "./features/documents/view.js";
 
 
 
-  function closeSuggestionPopup() {
-    window.clearTimeout(popupCloseTimer);
-    popupCloseTimer = 0;
-    suggestionPopup.hidden = true;
-    popupAnchor = null;
-  }
-
-  function schedulePopupClose() {
-    window.clearTimeout(popupCloseTimer);
-    popupCloseTimer = window.setTimeout(() => {
-      popupCloseTimer = 0;
-      if (
-        (popupAnchor && popupAnchor.matches(":hover"))
-        || suggestionPopup.matches(":hover")
-      ) {
-        return;
-      }
-      closeSuggestionPopup();
-    }, 300);
-  }
-
-
-
-
-
-  function openSuggestionPopup(highlight) {
-    let keys;
-    try {
-      keys = JSON.parse(highlight.dataset.suggestionKeys);
-    } catch {
-      return;
-    }
-    const suggestions = activeSuggestions.filter((suggestion) => keys.includes(suggestion.key));
-    if (suggestions.length === 0) {
-      return;
-    }
-    if (popupAnchor === highlight && !suggestionPopup.hidden) {
-      return;
-    }
-
-    popupAnchor = highlight;
-    renderSuggestionPopup(suggestionPopup, suggestions);
-    positionSuggestionPopup(suggestionPopup, popupAnchor);
-  }
-
-
-
-
-
   function applySuggestion(key, notify = true) {
     const suggestion = activeSuggestions.find((item) => item.key === key);
     if (!suggestion) {
@@ -508,7 +459,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
     const text = getEditorText(editor);
     if (text.slice(suggestion.start, suggestion.end) !== suggestion.original) {
-      activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
+      activeSuggestions = resetSuggestionState(editor, suggestionElements, suggestionPopupController.close);
       showToast("This suggestion no longer matches the text. Run Check again.", "error");
       return false;
     }
@@ -518,7 +469,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       + text.slice(suggestion.end);
     const remaining = getRemainingSuggestionsAfterApply(activeSuggestions, suggestion);
 
-    closeSuggestionPopup();
+    suggestionPopupController.close();
     activeSuggestions = remaining;
     renderEditorHighlights(editor, updatedText, remaining);
     updateEditorCounts(editor, countElements, getEditorText);
@@ -536,7 +487,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       return false;
     }
 
-    closeSuggestionPopup();
+    suggestionPopupController.close();
     activeSuggestions = activeSuggestions.filter((suggestion) => suggestion.key !== key);
     renderEditorHighlights(editor, getEditorText(editor), activeSuggestions);
     renderSuggestions(suggestionElements, activeSuggestions);
@@ -557,7 +508,7 @@ import { createDocumentsView } from "./features/documents/view.js";
         appliedCount += 1;
       }
     });
-    closeSuggestionPopup();
+    suggestionPopupController.close();
     const suggestionLabel = appliedCount === 1 ? "suggestion" : "suggestions";
     showToast(
       appliedCount > 0 ? `${appliedCount} ${suggestionLabel} applied.` : "No suggestions were applied.",
@@ -566,7 +517,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   }
 
   function ignoreAllSuggestions() {
-    closeSuggestionPopup();
+    suggestionPopupController.close();
     activeSuggestions = [];
     renderEditorHighlights(editor, getEditorText(editor), activeSuggestions);
     renderSuggestions(suggestionElements, activeSuggestions);
@@ -720,7 +671,7 @@ import { createDocumentsView } from "./features/documents/view.js";
         }
         return;
       }
-      closeSuggestionPopup();
+      suggestionPopupController.close();
       activeSuggestions = result.suggestions;
       renderEditorHighlights(editor, text, activeSuggestions);
       updateEditorCounts(editor, countElements, getEditorText);
@@ -982,7 +933,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
     const sampleText = "Yesterday, the team have finish the report and we was happy with it's results. Their going to share it tomorrow however nobody know what the numbers means.";
     editor.textContent = sampleText;
-    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, suggestionPopupController.close);
     updateEditorCounts(editor, countElements, getEditorText);
     saveDocument();
     editor.focus();
@@ -1110,7 +1061,7 @@ import { createDocumentsView } from "./features/documents/view.js";
 
   editor.addEventListener("input", () => {
     updateEditorCounts(editor, countElements, getEditorText);
-    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, suggestionPopupController.close);
     updateStatus(statusElements, "Unsaved changes");
     scheduleAutoCheck();
   });
@@ -1119,7 +1070,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     const target = event.target instanceof Element ? event.target : null;
     const highlight = target && target.closest(".suggestion-highlight");
     if (highlight) {
-      openSuggestionPopup(highlight);
+      suggestionPopupController.open(highlight, activeSuggestions);
     }
   });
 
@@ -1130,9 +1081,8 @@ import { createDocumentsView } from "./features/documents/view.js";
     const target = event.target instanceof Element ? event.target : null;
     const highlight = target && target.closest(".suggestion-highlight");
     if (highlight) {
-      window.clearTimeout(popupCloseTimer);
-      popupCloseTimer = 0;
-      openSuggestionPopup(highlight);
+      suggestionPopupController.cancelClose();
+      suggestionPopupController.open(highlight, activeSuggestions);
     }
   });
 
@@ -1148,7 +1098,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     ) {
       return;
     }
-    schedulePopupClose();
+    suggestionPopupController.scheduleClose();
   });
 
   suggestionPopup.addEventListener("click", (event) => {
@@ -1158,7 +1108,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       return;
     }
     if (button.dataset.popupAction === "dismiss") {
-      closeSuggestionPopup();
+      suggestionPopupController.close();
     } else if (button.dataset.popupAction === "apply") {
       applySuggestion(button.dataset.suggestionKey);
     } else if (button.dataset.popupAction === "ignore") {
@@ -1167,11 +1117,11 @@ import { createDocumentsView } from "./features/documents/view.js";
   });
 
   suggestionPopup.addEventListener("pointerenter", () => {
-    window.clearTimeout(popupCloseTimer);
-    popupCloseTimer = 0;
+    suggestionPopupController.cancelClose();
   });
 
   suggestionPopup.addEventListener("pointerleave", (event) => {
+    const popupAnchor = suggestionPopupController.getAnchor();
     if (
       popupAnchor
       && event.relatedTarget instanceof Node
@@ -1179,7 +1129,7 @@ import { createDocumentsView } from "./features/documents/view.js";
     ) {
       return;
     }
-    schedulePopupClose();
+    suggestionPopupController.scheduleClose();
   });
 
   suggestionBulkActions.addEventListener("click", (event) => {
@@ -1215,18 +1165,18 @@ import { createDocumentsView } from "./features/documents/view.js";
       && !suggestionPopup.contains(target)
       && !(target && target.closest(".suggestion-highlight"))
     ) {
-      closeSuggestionPopup();
+      suggestionPopupController.close();
     }
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !suggestionPopup.hidden) {
-      closeSuggestionPopup();
+      suggestionPopupController.close();
     }
   });
 
-  window.addEventListener("resize", positionSuggestionPopup);
-  window.addEventListener("scroll", positionSuggestionPopup, true);
+  window.addEventListener("resize", suggestionPopupController.position);
+  window.addEventListener("scroll", suggestionPopupController.position, true);
 
   editor.addEventListener("paste", (event) => {
     if (!event.clipboardData) {
@@ -1249,7 +1199,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       return;
     }
     editor.replaceChildren();
-    activeSuggestions = resetSuggestionState(editor, suggestionElements, closeSuggestionPopup);
+    activeSuggestions = resetSuggestionState(editor, suggestionElements, suggestionPopupController.close);
     updateEditorCounts(editor, countElements, getEditorText);
     scheduleAutoCheck();
     updateStatus(statusElements, "Document cleared");
