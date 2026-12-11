@@ -83,7 +83,7 @@ export function insertPlainTextAtSelection(editor, text) {
   range.deleteContents();
 
   const fragment = document.createDocumentFragment();
-  const lines = text.replace(/\\r\\n?/g, "\\n").split("\\n");
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
   let lastInsertedNode = null;
 
   lines.forEach((line, index) => {
