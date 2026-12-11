@@ -82,3 +82,71 @@ export function renderSuggestionPopup(suggestionPopup, suggestions) {
   suggestionPopup.append(dismissRow);
   suggestionPopup.hidden = false;
 }
+
+export function createSuggestionPopupController(suggestionPopup) {
+  let popupAnchor = null;
+  let popupCloseTimer = 0;
+
+  function close() {
+    window.clearTimeout(popupCloseTimer);
+    popupCloseTimer = 0;
+    suggestionPopup.hidden = true;
+    popupAnchor = null;
+  }
+
+  function cancelClose() {
+    window.clearTimeout(popupCloseTimer);
+    popupCloseTimer = 0;
+  }
+
+  function scheduleClose() {
+    window.clearTimeout(popupCloseTimer);
+    popupCloseTimer = window.setTimeout(() => {
+      popupCloseTimer = 0;
+      if (
+        (popupAnchor && popupAnchor.matches(":hover"))
+        || suggestionPopup.matches(":hover")
+      ) {
+        return;
+      }
+      close();
+    }, 300);
+  }
+
+  function open(highlight, activeSuggestions) {
+    let keys;
+    try {
+      keys = JSON.parse(highlight.dataset.suggestionKeys);
+    } catch {
+      return;
+    }
+    const suggestions = activeSuggestions.filter((suggestion) => keys.includes(suggestion.key));
+    if (suggestions.length === 0) {
+      return;
+    }
+    if (popupAnchor === highlight && !suggestionPopup.hidden) {
+      return;
+    }
+
+    popupAnchor = highlight;
+    renderSuggestionPopup(suggestionPopup, suggestions);
+    positionSuggestionPopup(suggestionPopup, popupAnchor);
+  }
+
+  function position() {
+    positionSuggestionPopup(suggestionPopup, popupAnchor);
+  }
+
+  function getAnchor() {
+    return popupAnchor;
+  }
+
+  return {
+    close,
+    cancelClose,
+    scheduleClose,
+    open,
+    position,
+    getAnchor
+  };
+}
