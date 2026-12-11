@@ -13,6 +13,7 @@ import { createCostSummaryUpdater } from "./services/usage/cost-summary.js";
 import { fetchAvailableModels } from "./services/ai/models.js";
 import { testApiKeyConnection } from "./services/ai/connection.js";
 import { requestChatCompletion } from "./services/ai/chat-completions.js";
+import { parseChatCompletionResponse } from "./services/ai/chat-completions-response.js";
 import { getProviderErrorMessage } from "./services/ai/provider-utils.js";
 import { getApiEndpoint } from "./services/ai/endpoints.js";
 import { createSystemPrompt } from "./services/ai/system-prompt.js";
@@ -766,24 +767,9 @@ import { createDocumentsView } from "./features/documents/view.js";
         return;
       }
 
-      let providerResponse;
-      try {
-        providerResponse = JSON.parse(responseText);
-      } catch {
-        throw new Error("The provider returned an invalid response.");
-      }
-
-      const choices = providerResponse && providerResponse.choices;
-      const message = Array.isArray(choices) && choices[0] && choices[0].message;
-      let content = message && message.content;
-      if (Array.isArray(content)) {
-        content = content
-          .filter((part) => part && typeof part.text === "string")
-          .map((part) => part.text)
-          .join("");
-      }
+      const { content, usage } = parseChatCompletionResponse(responseText);
       recordTokenUsage(
-        providerResponse && providerResponse.usage,
+        usage,
         text,
         typeof content === "string" ? content : ""
       );
