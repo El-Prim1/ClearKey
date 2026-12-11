@@ -315,7 +315,7 @@
 
     activeDocumentId = record.id;
     documentTitleInput.value = record.name || record.title || "Untitled document";
-    editor.textContent = record.content || "";
+    appendTextWithBreaks(editor, record.content || "");
     resetSuggestions();
     updateCounts();
     saveDocument();
@@ -1815,11 +1815,28 @@
   maybeOpenSetupModal();
 
   function getEditorText() {
-    const text = editor.innerText.replace(/\r\n?/g, "\n");
-    if ((!editor.textContent && !text.trim()) || editor.innerHTML === "\n") {
-      return "";
-    }
-    return text;
+    let text = "";
+    const walk = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        text += node.nodeValue;
+        return;
+      }
+      if (node.nodeType === Node.ELEMENT_NODE && node.tagName === "BR") {
+        text += "\n";
+        return;
+      }
+      if (node.nodeType === Node.ELEMENT_NODE && node !== editor) {
+        const isBlock = node.tagName === "DIV" || node.tagName === "P";
+        if (isBlock && text.length > 0 && !text.endsWith("\n")) {
+          text += "\n";
+        }
+        Array.from(node.childNodes).forEach(walk);
+        return;
+      }
+      Array.from(node.childNodes).forEach(walk);
+    };
+    Array.from(editor.childNodes).forEach(walk);
+    return text.replace(/\r\n?/g, "\n");
   }
 
   function setStatus(message) {
@@ -2113,8 +2130,12 @@
   try {
     const savedDocument = localStorage.getItem(storageKey);
     const activeRecord = documents.find((item) => item.id === activeDocumentId);
-    if (savedDocument !== null) {
-      editor.textContent = savedDocument;
+    if (activeRecord && (!savedDocument || !savedDocument.trim()) && (activeRecord.content || "").trim()) {
+      appendTextWithBreaks(editor, activeRecord.content || "");
+      documentTitleInput.value = activeRecord.name || activeRecord.title || "Untitled document";
+      setStatus("Document restored");
+    } else if (savedDocument !== null) {
+      appendTextWithBreaks(editor, savedDocument);
       if (activeRecord) {
         documentTitleInput.value = activeRecord.name || activeRecord.title || "Untitled document";
       } else if (savedDocument.trim()) {
@@ -2123,7 +2144,7 @@
       }
       setStatus("Document restored");
     } else if (activeRecord) {
-      editor.textContent = activeRecord.content;
+      appendTextWithBreaks(editor, activeRecord.content || "");
       documentTitleInput.value = activeRecord.name || activeRecord.title || "Untitled document";
       setStatus("Document restored");
     }
