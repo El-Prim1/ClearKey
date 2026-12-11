@@ -81,6 +81,7 @@
   let settingsSaveErrorLogged = false;
   let toastTimer = 0;
   let activeSuggestions = [];
+  let lastCheckedText = "";
   let popupAnchor = null;
   let popupCloseTimer = 0;
   let autoCheckTimer = 0;
@@ -944,6 +945,7 @@
 
   function resetSuggestions() {
     activeSuggestions = [];
+    lastCheckedText = "";
     clearEditorHighlights();
     closeSuggestionPopup();
     suggestionsList.replaceChildren();
@@ -955,6 +957,75 @@
     suggestionsContent.classList.remove("has-suggestions");
     suggestionsEmptyTitle.textContent = "Nothing to suggest — yet";
     suggestionsEmptyDescription.textContent = "Your writing suggestions will show up here once you start.";
+  }
+
+  function syncSuggestionsWithText(nextText) {
+    if (activeSuggestions.length === 0) {
+      lastCheckedText = nextText;
+      return;
+    }
+
+    const prevText = lastCheckedText || nextText;
+    if (nextText === prevText) {
+      return;
+    }
+
+    let prefixLen = 0;
+    const maxPrefix = Math.min(prevText.length, nextText.length);
+    while (prefixLen < maxPrefix && prevText[prefixLen] === nextText[prefixLen]) {
+      prefixLen += 1;
+    }
+
+    let prevSuffixIdx = prevText.length - 1;
+    let nextSuffixIdx = nextText.length - 1;
+    while (
+      prevSuffixIdx >= prefixLen
+      && nextSuffixIdx >= prefixLen
+      && prevText[prevSuffixIdx] === nextText[nextSuffixIdx]
+    ) {
+      prevSuffixIdx -= 1;
+      nextSuffixIdx -= 1;
+    }
+
+    const editStart = prefixLen;
+    const editEnd = prevSuffixIdx + 1;
+    const delta = (nextSuffixIdx + 1) - editEnd;
+    const surviving = [];
+
+    activeSuggestions.forEach((suggestion) => {
+      if (suggestion.end <= editStart) {
+        if (nextText.slice(suggestion.start, suggestion.end) === suggestion.original) {
+          surviving.push(suggestion);
+        }
+        return;
+      }
+
+      if (suggestion.start >= editEnd) {
+        const shiftedStart = suggestion.start + delta;
+        const shiftedEnd = suggestion.end + delta;
+        if (
+          shiftedStart >= 0
+          && shiftedEnd >= shiftedStart
+          && shiftedEnd <= nextText.length
+          && nextText.slice(shiftedStart, shiftedEnd) === suggestion.original
+        ) {
+          surviving.push({
+            ...suggestion,
+            start: shiftedStart,
+            end: shiftedEnd
+          });
+        }
+      }
+    });
+
+    lastCheckedText = nextText;
+    if (surviving.length === 0) {
+      resetSuggestions();
+      return;
+    }
+
+    activeSuggestions = surviving;
+    renderSuggestions(activeSuggestions);
   }
 
   function closeSuggestionPopup() {
@@ -1189,6 +1260,7 @@
 
     closeSuggestionPopup();
     activeSuggestions = remaining;
+    lastCheckedText = updatedText;
     renderEditorHighlights(updatedText, remaining);
     updateCounts();
     renderSuggestions(remaining);
@@ -1237,6 +1309,7 @@
   function ignoreAllSuggestions() {
     closeSuggestionPopup();
     activeSuggestions = [];
+    lastCheckedText = "";
     renderEditorHighlights(getEditorText(), activeSuggestions);
     renderSuggestions(activeSuggestions);
     showToast("All suggestions ignored.", "success");
@@ -1478,6 +1551,7 @@
       }
       closeSuggestionPopup();
       activeSuggestions = result.suggestions;
+      lastCheckedText = text;
       renderEditorHighlights(text, activeSuggestions);
       updateCounts();
       renderSuggestions(activeSuggestions);
@@ -1978,8 +2052,9 @@
   }
 
   editor.addEventListener("input", () => {
+    const nextText = getEditorText();
     updateCounts();
-    resetSuggestions();
+    syncSuggestionsWithText(nextText);
     setStatus("Unsaved changes");
     scheduleAutoCheck();
   });
