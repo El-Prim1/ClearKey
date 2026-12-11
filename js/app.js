@@ -22,7 +22,7 @@ import { parseSuggestions } from "./features/suggestions/parser.js";
 import { renderEditorHighlights, clearEditorHighlights } from "./features/suggestions/highlights.js";
 import { renderSuggestions } from "./features/suggestions/render.js";
 import { resetSuggestions as resetSuggestionState } from "./features/suggestions/reset.js";
-import { positionSuggestionPopup, createPopupAction } from "./features/suggestions/popup.js";
+import { positionSuggestionPopup, renderSuggestionPopup } from "./features/suggestions/popup.js";
 import { setStatus as updateStatus } from "./ui/status.js";
 import { createToast } from "./ui/toast.js";
 import { createSetupTestStatus } from "./ui/setup-test-status.js";
@@ -491,56 +491,8 @@ import { createDocumentsView } from "./features/documents/view.js";
       return;
     }
 
-    suggestionPopup.replaceChildren();
     popupAnchor = highlight;
-
-    suggestions.forEach((suggestion) => {
-      const card = document.createElement("section");
-      card.className = "popup-suggestion";
-      card.dataset.category = suggestion.category;
-
-      const heading = document.createElement("div");
-      heading.className = "popup-suggestion-heading";
-      const category = document.createElement("span");
-      category.className = `suggestion-category suggestion-category-${suggestion.category}`;
-      category.textContent = suggestion.category === "spelling" ? "Spelling / Typo" : suggestion.category;
-      const title = document.createElement("strong");
-      title.textContent = `Suggestion #${suggestion.id}`;
-      heading.append(category, title);
-
-      const explanation = document.createElement("p");
-      explanation.className = "popup-explanation";
-      explanation.textContent = suggestion.explanation;
-
-      const originalReplacement = document.createElement("p");
-      originalReplacement.className = "popup-original-replacement";
-      const original = document.createElement("span");
-      original.className = "popup-original";
-      original.textContent = suggestion.original || "(insert)";
-      const arrow = document.createElement("span");
-      arrow.className = "popup-arrow";
-      arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = "→";
-      const replacement = document.createElement("span");
-      replacement.className = "popup-replacement";
-      replacement.textContent = suggestion.replacement || "(delete)";
-      originalReplacement.append(original, arrow, replacement);
-
-      const actions = document.createElement("div");
-      actions.className = "popup-actions";
-      actions.append(
-        createPopupAction("Apply", "apply", suggestion.key, "apply-suggestion-button"),
-        createPopupAction("Ignore", "ignore", suggestion.key, "ignore-suggestion-button")
-      );
-      card.append(heading, explanation, originalReplacement, actions);
-      suggestionPopup.append(card);
-    });
-
-    const dismissRow = document.createElement("div");
-    dismissRow.className = "popup-dismiss-row";
-    dismissRow.append(createPopupAction("Dismiss", "dismiss", "", "popup-dismiss"));
-    suggestionPopup.append(dismissRow);
-    suggestionPopup.hidden = false;
+    renderSuggestionPopup(suggestionPopup, suggestions);
     positionSuggestionPopup(suggestionPopup, popupAnchor);
   }
 
