@@ -58,3 +58,54 @@ export function setCaretAtTextOffset(editor, offset) {
   selection.removeAllRanges();
   selection.addRange(range);
 }
+
+
+export function insertPlainTextAtSelection(editor, text) {
+  if (!text) {
+    return null;
+  }
+
+  const selection = window.getSelection();
+  const range = document.createRange();
+
+  if (
+    selection
+    && selection.rangeCount > 0
+    && editor.contains(selection.getRangeAt(0).commonAncestorContainer)
+  ) {
+    range.setStart(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
+    range.setEnd(selection.getRangeAt(0).endContainer, selection.getRangeAt(0).endOffset);
+  } else {
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+
+  range.deleteContents();
+
+  const fragment = document.createDocumentFragment();
+  const lines = text.replace(/\\r\\n?/g, "\\n").split("\\n");
+  let lastInsertedNode = null;
+
+  lines.forEach((line, index) => {
+    if (index > 0) {
+      lastInsertedNode = document.createElement("br");
+      fragment.append(lastInsertedNode);
+    }
+    if (line) {
+      lastInsertedNode = document.createTextNode(line);
+      fragment.append(lastInsertedNode);
+    }
+  });
+
+  if (!lastInsertedNode) {
+    return false;
+  }
+
+  range.insertNode(fragment);
+  range.setStartAfter(lastInsertedNode);
+  range.collapse(true);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  editor.dispatchEvent(new Event("input", { bubbles: true }));
+  return true;
+}
