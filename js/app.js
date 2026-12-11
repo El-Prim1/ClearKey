@@ -5,7 +5,7 @@ import {
   sidebarStorageKey
 } from "./core/constants.js";
 import { getWordTotal } from "./core/text-utils.js";
-import { setCaretAtTextOffset } from "./features/editor/selection.js";
+import { insertPlainTextAtSelection, setCaretAtTextOffset } from "./features/editor/selection.js";
 import { getEditorText } from "./features/editor/text.js";
 import { createTokenUsageRecorder } from "./services/usage/record.js";
 import { getTokenPrice } from "./services/usage/costs.js";
@@ -974,58 +974,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       return true;
     } catch (error) {
       storageErrorLogged = reportStorageError("save", error, statusElements, storageErrorLogged);
-      return false;
-    }
-  }
-
-  function insertPlainText(text) {
-    if (!text) {
-      return;
-    }
-
-    const selection = window.getSelection();
-    const range = document.createRange();
-
-    if (
-      selection
-      && selection.rangeCount > 0
-      && editor.contains(selection.getRangeAt(0).commonAncestorContainer)
-    ) {
-      range.setStart(selection.getRangeAt(0).startContainer, selection.getRangeAt(0).startOffset);
-      range.setEnd(selection.getRangeAt(0).endContainer, selection.getRangeAt(0).endOffset);
-    } else {
-      range.selectNodeContents(editor);
-      range.collapse(false);
-    }
-
-    range.deleteContents();
-
-    const fragment = document.createDocumentFragment();
-    const lines = text.replace(/\r\n?/g, "\n").split("\n");
-    let lastInsertedNode = null;
-
-    lines.forEach((line, index) => {
-      if (index > 0) {
-        lastInsertedNode = document.createElement("br");
-        fragment.append(lastInsertedNode);
-      }
-      if (line) {
-        lastInsertedNode = document.createTextNode(line);
-        fragment.append(lastInsertedNode);
-      }
-    });
-
-    if (!lastInsertedNode) {
-      updateEditorCounts(editor, countElements, getEditorText);
-      return;
-    }
-
-    range.insertNode(fragment);
-    range.setStartAfter(lastInsertedNode);
-    range.collapse(true);
-    selection.removeAllRanges();
-    selection.addRange(range);
-    editor.dispatchEvent(new Event("input", { bubbles: true }));
+   ", { bubbles: true }));
   }
 
   async function copyDocument() {
@@ -1183,7 +1132,10 @@ import { createDocumentsView } from "./features/documents/view.js";
       return;
     }
     event.preventDefault();
-    insertPlainText(event.clipboardData.getData("text/plain"));
+    const inserted = insertPlainTextAtSelection(editor, event.clipboardData.getData("text/plain"));
+    if (inserted === false) {
+      updateEditorCounts(editor, countElements, getEditorText);
+    }
   });
 
   copyButton.addEventListener("click", copyDocument);
