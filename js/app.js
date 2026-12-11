@@ -42,6 +42,7 @@ import { createDocumentsView } from "./features/documents/view.js";
   const headerDocumentName = document.querySelector("#header-document-name");
   const headerSaveStatus = document.querySelector("#header-save-status");
   const statusElements = { documentStatus, headerSaveStatus };
+  const setStorageErrorStatus = (message) => updateStatus(statusElements, message);
   const headerWordCount = document.querySelector("#header-word-count");
   const saveButton = document.querySelector("#save-document");
   const copyButton = document.querySelector(".copy-action");
@@ -965,7 +966,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       updateStatus(statusElements, "Saved in this browser");
       return true;
     } catch (error) {
-      storageErrorLogged = reportStorageError("save", error, statusElements, storageErrorLogged);
+      storageErrorLogged = reportStorageError("save", error, storageErrorLogged, setStorageErrorStatus);
       return false;
     }
   }
@@ -1171,7 +1172,7 @@ import { createDocumentsView } from "./features/documents/view.js";
       updateStatus(statusElements, "Document restored");
     }
   } catch (error) {
-    storageErrorLogged = reportStorageError("restore", error, statusElements, storageErrorLogged);
+    storageErrorLogged = reportStorageError("restore", error, storageErrorLogged, setStorageErrorStatus);
   }
 
   updateEditorCounts(editor, countElements, getEditorText);
